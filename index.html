@@ -358,6 +358,16 @@ main{flex:1}
 .photo-needed--compact p{font-size:14px}
 .status-banner--photo{background:var(--gold-soft);border-bottom:1px solid var(--gold)}
 .status-banner--photo .status-banner__text strong{color:var(--ink)}
+/* Nom du compte */
+.name-box__label{margin:0;font-weight:700;font-size:14px}
+.name-box__value{margin:4px 0 10px;font-size:18px;font-weight:700;color:var(--ink)}
+/* Motif de suspension */
+.suspension-reason{display:block;margin-top:6px;font-weight:700}
+.suspend-chooser__reason{max-width:100%}
+.suspend-chooser__detail{flex:1 1 220px;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.suspend-chooser__note{flex-basis:100%;margin:0}
+.appeal-box{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.suspend-chooser__plan{flex-basis:100%;margin:2px 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -493,7 +503,7 @@ const DEPARTMENTS_FALLBACK = DISCIPLINES.map((d, i) => ({ id: d.slug, name: d.na
 // ===========================================================
 const CHARTER = {
   "title": "Charte d'utilisation de l'espace des étudiants",
-  "intro": "Cette charte s'applique à tous les comptes de l'espace des étudiants de l'Académie des Beaux-Arts de Kinshasa : étudiants, responsables de département et administration. Elle sert de base aux responsables pour décider si un compte doit être suspendu.",
+  "intro": "Cette charte s'applique à tous les comptes de l'espace des étudiants de l'Académie des Beaux-Arts de Kinshasa : étudiants, responsables de département et administration. Elle sert de base aux responsables pour décider des avertissements et des suspensions.",
   "sections": [
     {
       "title": "1. La liberté d'expression artistique",
@@ -512,7 +522,15 @@ const CHARTER = {
       ]
     },
     {
-      "title": "3. Ce qui est interdit",
+      "title": "3. Votre compte",
+      "paras": [
+        "Chaque étudiant a une photo de profil : une photo récente sur un fond uni, où son visage est bien visible. Sans photo, on ne peut ni publier, ni commenter, ni participer à la discussion.",
+        "Le nom donné à l'inscription signe les œuvres et les messages. Pour le changer, l'étudiant en fait la demande sur le site ; le changement n'a lieu qu'avec l'accord du chef de son département ou de l'administration générale.",
+        "Pour changer son mot de passe, il faut d'abord taper l'ancien. En cas d'oubli, le lien « Mot de passe oublié » envoie un e-mail pour en choisir un nouveau. Pour supprimer son compte, il faut aussi taper son mot de passe."
+      ]
+    },
+    {
+      "title": "4. Ce qui est interdit",
       "paras": [
         "Dans les commentaires, la discussion, les photos de profil, les biographies et les titres ou descriptions d'œuvres, il est interdit de viser une personne ou un groupe par :"
       ],
@@ -525,31 +543,32 @@ const CHARTER = {
       ]
     },
     {
-      "title": "4. Les sanctions",
+      "title": "5. Les sanctions",
       "paras": [
-        "Les responsables choisissent la sanction selon la gravité des faits et leur répétition. Dans tous les cas, le contenu en cause peut être supprimé.",
-        "Pour un écart isolé, comme une insulte ou un propos agressif, l'étudiant reçoit d'abord un avertissement. S'il recommence, son compte peut être suspendu quelques jours.",
-        "Des insultes répétées ou une attaque personnelle entraînent une suspension de quelques jours à deux semaines. Les menaces, le harcèlement ou une attaque haineuse entraînent une suspension plus longue, qui peut aller jusqu'à un mois.",
-        "Un appel à la violence, une menace de mort ou un contenu illégal peut entraîner une suspension sans date de fin, ou la suppression du compte. C'est aussi le cas quand des fautes graves se répètent.",
-        "Une récidive est comptée sur les 12 derniers mois."
+        "La sanction dépend du type de faute et du nombre de fautes du même type dans les 12 derniers mois. Le site la calcule tout seul, et le contenu en cause peut être supprimé dans tous les cas.",
+        "Pour des insultes, l'étudiant reçoit d'abord un avertissement. S'il recommence, son compte est suspendu 1 jour, puis 3 jours, puis 7 jours, puis 15 jours à chaque nouvelle fois.",
+        "Pour des menaces, du harcèlement ou une attaque haineuse, le compte est suspendu 15 jours la première fois, 30 jours la deuxième, puis sans date de fin.",
+        "La violence, un appel à la violence ou un contenu illégal entraînent une suspension sans date de fin dès la première fois. Dans les cas les plus graves, le compte peut être supprimé.",
+        "Pour tout autre manquement à la charte, le responsable choisit la durée de la suspension et en précise le motif.",
+        "Une sanction annulée après une contestation acceptée ne compte plus."
       ]
     },
     {
-      "title": "5. Qui décide",
+      "title": "6. Qui décide",
       "paras": [
-        "Les responsables d'un département (chef de département et secrétaires) décident pour les étudiants de leur département. L'administration générale décide pour tous les comptes, y compris ceux des responsables.",
+        "Les responsables d'un département (chef de département et secrétaires) appliquent les sanctions aux étudiants de leur département. L'administration générale peut le faire pour tous les étudiants, et c'est elle qui décide des contestations.",
         "Tout membre validé peut signaler une œuvre, un commentaire ou un message de la discussion qui ne respecte pas cette charte, avec le bouton « Signaler ». Seuls les responsables concernés voient le signalement ; la personne signalée ne sait pas qui l'a signalée. Un signalement n'entraîne aucune sanction automatique : un responsable examine d'abord le contenu."
       ]
     },
     {
-      "title": "6. Être informé et contester",
+      "title": "7. Être informé et contester",
       "paras": [
-        "L'étudiant suspendu voit sur son compte la date de fin de sa suspension. Le responsable lui explique le motif par un moyen officiel de l'Académie.",
-        "L'étudiant peut contester la décision auprès de l'administration générale dans les 7 jours. L'administration générale peut confirmer, réduire ou annuler la sanction."
+        "L'étudiant sanctionné voit sur son compte le motif de la sanction et, pour une suspension, sa date de fin. Il voit aussi ses avertissements.",
+        "Il peut contester une suspension directement sur le site, une fois, dans les 7 jours. L'administration générale accepte la contestation, et le compte est réactivé tout de suite, ou la rejette. L'étudiant voit la décision et la réponse sur son compte."
       ]
     },
     {
-      "title": "7. Modification de la charte",
+      "title": "8. Modification de la charte",
       "paras": [
         "L'administration de l'Académie peut modifier cette charte. La version en vigueur est toujours celle publiée sur le site."
       ]
@@ -557,7 +576,7 @@ const CHARTER = {
   ]
 };
 
-// Motifs de signalement (repris de la charte, partie 3)
+// Motifs de signalement (repris de la charte, partie 4)
 const REPORT_REASONS = [
   ["violence", "Violence ou appel à la violence"],
   ["menaces", "Menaces ou intimidation"],
@@ -569,7 +588,7 @@ const REPORT_REASONS = [
 ];
 const REASON_LABEL = Object.fromEntries(REPORT_REASONS);
 const REPORT_KIND = { work: "Œuvre", comment: "Commentaire", topic: "Sujet de discussion", post: "Réponse dans la discussion" };
-const REPORT_ACTION = { dismissed: "Classé sans suite", deleted: "Contenu supprimé", deleted_by_author: "Supprimé par son auteur", suspended: "Auteur suspendu" };
+const REPORT_ACTION = { warned: "Avertissement donné à l'auteur", dismissed: "Classé sans suite", deleted: "Contenu supprimé", deleted_by_author: "Supprimé par son auteur", suspended: "Auteur suspendu" };
 function reportLink(r) {
   if (r.target_type === "work") return routes.work(r.target_id);
   if (r.target_type === "comment") return routes.work(r.parent_id);
@@ -785,6 +804,9 @@ function frError(err) {
   if (/already registered|already been registered|already exists/i.test(m)) return "Un compte existe déjà avec cette adresse. Connectez-vous, ou utilisez « Mot de passe oublié ».";
   if (/Password should be at least|weak password|password is too weak/i.test(m)) return "Ce mot de passe est trop faible. Choisissez-en un plus long (8 caractères minimum), avec des lettres et des chiffres.";
   if (/same.*password|different from the old/i.test(m)) return "Le nouveau mot de passe doit être différent de l'ancien.";
+  if (/not authorized|Email address not authorized/i.test(m)) return "L'envoi d'e-mails n'est pas encore réglé sur le site. Prévenez l'administrateur.";
+  if (/current password|current_password/i.test(m)) return "Mot de passe actuel incorrect.";
+  if (/email rate limit|over_email_send_rate/i.test(m)) return "Trop d'e-mails envoyés en peu de temps. Réessayez dans une heure.";
   if (/rate limit|too many|security purposes/i.test(m)) return "Trop de tentatives d'affilée. Patientez une minute, puis réessayez.";
   if (/exceeded the maximum allowed size|Payload too large|too large/i.test(m)) return "Cette image est trop lourde (5 Mo maximum).";
   if (/mime type|invalid_mime/i.test(m)) return "Ce type de fichier n'est pas accepté. Envoyez une image JPG, PNG, WebP ou GIF.";
@@ -827,12 +849,62 @@ function LoginNeeded({ text }) {
     h("p", null, text),
     h("p", null, h("a", { href: "#/connexion", className: "btn", onClick: rememberReturn }, "Se connecter ou s'inscrire")));
 }
+// Contestation d'une suspension (7 jours), décidée par l'administration générale
+function AppealBox({ auth }) {
+  const p = auth.profile || {};
+  const [appeal, setAppeal] = useState(undefined);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const load = useCallback(async () => {
+    if (!p.id || !p.suspension_at) { setAppeal(null); return; }
+    const { data, error: e } = await sb.from("appeals").select("*").eq("user_id", p.id).order("created_at", { ascending: false });
+    if (e) { setAppeal("missing"); return; }
+    const t0 = new Date(p.suspension_at).getTime();
+    setAppeal((data || []).find((a) => Math.abs(new Date(a.suspended_at).getTime() - t0) < 1000) || null);
+  }, [p.id, p.suspension_at]);
+  useEffect(() => { load(); }, [load]);
+  if (!p.suspension_at || appeal === undefined || appeal === "missing") return null;
+  if (appeal) {
+    if (appeal.status === "open") return h("div", { className: "appeal-box" }, h("strong", null, "Contestation envoyée le ", formatDateTime(appeal.created_at), "."), " L'administration générale vous répondra ici.");
+    return h("div", { className: "appeal-box" },
+      h("strong", null, appeal.status === "rejected" ? "Votre contestation a été rejetée." : "Votre contestation a été acceptée."),
+      appeal.answer && h("span", { className: "suspension-reason" }, "Réponse de l'administration : ", appeal.answer));
+  }
+  const deadline = new Date(new Date(p.suspension_at).getTime() + 7 * 864e5);
+  if (Date.now() > deadline.getTime()) return h("div", { className: "appeal-box" }, "Le délai de 7 jours pour contester cette suspension est passé.");
+  const send = async (e) => {
+    e.preventDefault();
+    const m = text.trim();
+    if (m.length < 10) { setError("Expliquez en quelques phrases pourquoi vous contestez (10 caractères au moins)."); return; }
+    setBusy(true);
+    setError("");
+    const { error: er } = await sb.rpc("submit_appeal", { p_message: m });
+    setBusy(false);
+    if (er) { setError(frError(er).replace("Une erreur est survenue : ", "")); return; }
+    setText("");
+    load();
+  };
+  return h("form", { className: "form appeal-box", onSubmit: send, style: { maxWidth: "none" } },
+    h("label", { htmlFor: "appeal-text" }, "Contester cette suspension"),
+    h("textarea", { id: "appeal-text", rows: 4, maxLength: 2000, value: text, onChange: (e) => setText(e.target.value), placeholder: "Expliquez pourquoi vous pensez que cette décision est injuste…" }),
+    h("span", { className: "hint" }, "Vous pouvez contester jusqu'au ", formatDateTime(deadline.toISOString()), ". L'administration générale examinera votre demande."),
+    h("button", { type: "submit", className: "btn btn--sm", disabled: busy || text.trim().length < 10 }, busy ? "Envoi…" : "Envoyer ma contestation"),
+    error && h("p", { className: "form-error" }, error));
+}
 function PendingNotice({ auth }) {
   if (!auth.profile) return h("p", { className: "muted" }, "Chargement…");
   if (auth.profile.status === "refused") {
     if (suspendedUntil(auth.profile)) {
-      return h(Notice, { kind: "error" }, "Votre compte est suspendu jusqu'au ", h("strong", null, formatUntil(auth.profile.suspended_until)), ". Il redeviendra actif automatiquement à cette date.");
+      return h(React.Fragment, null,
+        h(Notice, { kind: "error" }, "Votre compte est suspendu jusqu'au ", h("strong", null, formatUntil(auth.profile.suspended_until)), ". Il redeviendra actif automatiquement à cette date.",
+          auth.profile.suspension_reason && h("span", { className: "suspension-reason" }, "Motif : ", auth.profile.suspension_reason)),
+        h(AppealBox, { auth }));
     }
+    if (auth.profile.suspension_reason) return h(React.Fragment, null,
+      h(Notice, { kind: "error" }, "Votre compte est suspendu sans date de fin.",
+        h("span", { className: "suspension-reason" }, "Motif : ", auth.profile.suspension_reason)),
+      h(AppealBox, { auth }));
     return h(Notice, { kind: "error" }, "Votre inscription n'a pas été acceptée, ou votre compte est suspendu sans date de fin. Contactez un responsable de votre département si vous pensez que c'est une erreur.");
   }
   return h(Notice, { kind: "warn" },
@@ -880,6 +952,35 @@ function PhotoNeeded({ auth, compact }) {
       h("label", { className: "btn btn--sm", htmlFor: id, style: { marginTop: 4 } }, busy ? "Envoi…" : "Choisir ma photo"),
       h("input", { id, type: "file", accept: "image/jpeg,image/png,image/webp", onChange: onFile, className: "sr-only", disabled: busy }),
       msg && h("p", { className: "form-error" }, msg)));
+}
+// Avertissements reçus (12 derniers mois)
+function useWarnings(auth) {
+  const uid = auth.user && auth.user.id;
+  const student = !!(auth.profile && auth.profile.role === "student");
+  const [list, setList] = useState([]);
+  useEffect(() => {
+    if (!uid || !student || SB_STATUS !== "ready") { setList([]); return; }
+    let off = false;
+    const since = new Date(Date.now() - 365 * 864e5).toISOString();
+    sb.from("sanctions").select("*").eq("user_id", uid).eq("kind", "warning").eq("cancelled", false).gte("created_at", since).order("created_at", { ascending: false })
+      .then(({ data, error }) => { if (!off) setList(error ? [] : (data || [])); });
+    return () => { off = true; };
+  }, [uid, student, auth.profile && auth.profile.reviewed_at]);
+  return list;
+}
+function WarningBanner({ auth, warnings }) {
+  const uid = auth.user && auth.user.id;
+  const key = uid ? "aba-avert-vu-" + uid : null;
+  const [seen, setSeen] = useState(undefined);
+  useEffect(() => { setSeen(key ? memGet(key) || "" : undefined); }, [key]);
+  const last = warnings[0];
+  if (!last || seen === undefined || seen >= last.created_at) return null;
+  return h("div", { className: "status-banner status-banner--refused", role: "status" },
+    h("div", { className: "wrap status-banner__inner" },
+      h("div", { className: "status-banner__text" },
+        h("strong", { style: { color: "var(--danger)" } }, "Vous avez reçu un avertissement."),
+        h("span", null, " Motif : ", last.reason, ". Une nouvelle faute du même type entraînera une suspension (voir la ", h("a", { href: "#/charte" }, "charte"), ").")),
+      h("button", { className: "btn btn--ghost btn--sm status-banner__close", onClick: () => { memSet(key, last.created_at); setSeen(last.created_at); } }, "J'ai compris")));
 }
 function PhotoBanner({ auth, route }) {
   if (!auth.needsPhoto || route.page === "account" || route.page === "login") return null;
@@ -1868,7 +1969,37 @@ function LoginPage({ auth, departments }) {
       mode === "login" && h("button", { className: "link-btn", onClick: () => switchTo("forgot") }, "Mot de passe oublié ?"),
       mode === "forgot" && h("button", { className: "link-btn", onClick: () => switchTo("login") }, "← Retour à la connexion")));
 }
-function PasswordForm({ recovery, onDone }) {
+// Vérifie le mot de passe actuel : par la base (sql-ajout-photo-motdepasse.sql),
+// sinon par une connexion. Renvoie "" si c'est bon, sinon le message d'erreur.
+async function verifyCurrentPassword(email, pw) {
+  if (!pw) return "Tapez votre mot de passe actuel.";
+  const r = await sb.rpc("check_my_password", { p_password: pw });
+  if (r.error) {
+    const m = r.error.message || "";
+    if (/essais/i.test(m)) return "Trop d'essais : réessayez dans 15 minutes.";
+    if (/schema cache|Could not find|does not exist|function/i.test(m) && !/permission/i.test(m)) {
+      const s2 = await sb.auth.signInWithPassword({ email, password: pw });
+      return s2.error ? "Mot de passe actuel incorrect." : "";
+    }
+    return frError(r.error);
+  }
+  return r.data === true ? "" : "Mot de passe actuel incorrect.";
+}
+// Lien « Mot de passe oublié ? » pour une personne connectée
+function ForgotPasswordLink({ email, after }) {
+  const [state, setState] = useState("");
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    const { error } = await sb.auth.resetPasswordForEmail(email, SITE_BASE ? { redirectTo: SITE_BASE + "?reset=1" } : undefined);
+    setBusy(false);
+    setState(error ? frError(error) : `Un e-mail vient d'être envoyé à ${email}. Ouvrez le lien qu'il contient pour choisir un nouveau mot de passe${after ? `, puis ${after}` : ""}. Pensez à regarder dans les courriers indésirables.`);
+  };
+  return h("p", { className: "hint", style: { marginTop: 10 } },
+    state || h("button", { type: "button", className: "link-btn", onClick: send, disabled: busy }, busy ? "Envoi…" : "Mot de passe oublié ?"));
+}
+function PasswordForm({ recovery, onDone, email }) {
+  const [current, setCurrent] = useState("");
   const [pw, setPw] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1878,22 +2009,30 @@ function PasswordForm({ recovery, onDone }) {
     e.preventDefault();
     setError("");
     setOk(false);
-    if (pw.length < 8) { setError("Le mot de passe doit faire au moins 8 caractères."); return; }
-    if (pw !== confirm) { setError("Les deux mots de passe ne sont pas identiques."); return; }
+    if (pw.length < 8) { setError("Le nouveau mot de passe doit faire au moins 8 caractères."); return; }
+    if (pw !== confirm) { setError("Les deux nouveaux mots de passe ne sont pas identiques."); return; }
     setBusy(true);
-    const { error: err } = await sb.auth.updateUser({ password: pw });
+    if (!recovery) {
+      if (pw === current) { setBusy(false); setError("Le nouveau mot de passe doit être différent de l'actuel."); return; }
+      const bad = await verifyCurrentPassword(email, current);
+      if (bad) { setBusy(false); setError(bad); return; }
+    }
+    // current_password : Supabase le vérifie aussi si le réglage est activé
+    const { error: err } = await sb.auth.updateUser(recovery ? { password: pw } : { password: pw, current_password: current });
     setBusy(false);
     if (err) { setError(frError(err)); return; }
-    setPw(""); setConfirm(""); setOk(true);
+    setCurrent(""); setPw(""); setConfirm(""); setOk(true);
     if (onDone) onDone();
   };
   return h("form", { className: "form panel", onSubmit: submit, style: { maxWidth: "none" } },
     h("h2", { className: "panel__title" }, recovery ? "Choisissez votre nouveau mot de passe" : "Changer mon mot de passe"),
+    !recovery && h(Field, { id: "pw-current", label: "Mot de passe actuel", type: "password", value: current, onChange: (e) => setCurrent(e.target.value), required: true, autoComplete: "current-password" }),
     h(Field, { id: "pw-new", label: "Nouveau mot de passe", type: "password", value: pw, onChange: (e) => setPw(e.target.value), required: true, minLength: 8, autoComplete: "new-password", hint: "8 caractères minimum." }),
     h(Field, { id: "pw-confirm", label: "Confirmez le nouveau mot de passe", type: "password", value: confirm, onChange: (e) => setConfirm(e.target.value), required: true, autoComplete: "new-password" }),
     h("button", { type: "submit", className: "btn", disabled: busy }, busy ? "Enregistrement…" : "Enregistrer le mot de passe"),
     error && h("p", { className: "form-error" }, error),
-    ok && h("p", { className: "form-ok" }, "C'est fait : votre mot de passe a été changé."));
+    ok && h("p", { className: "form-ok" }, "C'est fait : votre mot de passe a été changé."),
+    !recovery && email && h(ForgotPasswordLink, { email }));
 }
 function ProfileCard({ auth }) {
   const p = auth.profile || {};
@@ -2000,21 +2139,89 @@ function DeleteMyAccount({ auth }) {
           h("div", { className: "btn-row" },
             h("button", { type: "submit", className: "btn btn--danger btn--sm", disabled: busy || !pw }, busy ? "Vérification…" : "Supprimer définitivement"),
             h("button", { type: "button", className: "btn btn--ghost btn--sm", onClick: () => { setOpen(false); setPw(""); setError(""); } }, "Annuler"))),
-    error && h("p", { className: "form-error", role: "alert" }, error));
+    error && h("p", { className: "form-error", role: "alert" }, error),
+    open && h(ForgotPasswordLink, { email: auth.user.email, after: "revenez ici pour supprimer votre compte" }));
+}
+// Nom du compte : l'étudiant demande un changement, un responsable accepte
+function NameChange({ auth, store }) {
+  const uid = auth.user && auth.user.id;
+  const [req, setReq] = useState(undefined);
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const load = useCallback(async () => {
+    if (!uid) return;
+    const { data, error } = await sb.from("name_requests").select("*").eq("user_id", uid).maybeSingle();
+    if (error) { setReq(/name_requests|schema cache|does not exist|Could not find/i.test(error.message || "") ? "missing" : null); return; }
+    setReq(data || null);
+  }, [uid]);
+  useEffect(() => { load(); }, [load]);
+  const current = (auth.profile && auth.profile.full_name) || "";
+  const who = auth.isStaff ? "l'admin général" : "le chef de votre département ou l'admin général";
+  const send = async (e) => {
+    e.preventDefault();
+    const n = value.trim().replace(/\s+/g, " ");
+    if (n.length < 2 || n.length > 60) { setMsg("Indiquez votre nom complet (2 à 60 caractères)."); return; }
+    setBusy(true);
+    setMsg("");
+    if (req === "missing") { // script pas encore lancé : ancien fonctionnement
+      const { error } = await sb.from("profiles").update({ full_name: n }).eq("id", uid);
+      setBusy(false);
+      if (error) { setMsg(frError(error)); return; }
+      setEditing(false); auth.reloadProfile(); store.reload(); setMsg("Nom enregistré.");
+      return;
+    }
+    const { data, error } = await sb.rpc("request_name_change", { p_name: n });
+    setBusy(false);
+    if (error) { setMsg(frError(error)); return; }
+    setEditing(false);
+    if (data === "change") { auth.reloadProfile(); store.reload(); setMsg("Nom enregistré."); }
+    else setMsg(data === "demande" ? `Demande envoyée. Votre nom changera quand ${who} l'aura acceptée.` : "");
+    load();
+  };
+  const cancel = async () => {
+    setBusy(true);
+    const { error } = await sb.rpc("request_name_change", { p_name: "" });
+    setBusy(false);
+    setMsg(error ? frError(error) : "Demande annulée.");
+    load();
+  };
+  const direct = auth.isAdmin || req === "missing";
+  return h("div", { className: "name-box" },
+    h("p", { className: "name-box__label" }, "Nom complet (signe vos œuvres et messages)"),
+    h("p", { className: "name-box__value" }, current),
+    req && req !== "missing" && h(Notice, { kind: "warn" }, "Demande en attente : « ", h("strong", null, req.new_name), " ». Elle doit être acceptée par ", who, ". ",
+      h("button", { type: "button", className: "link-btn", onClick: cancel, disabled: busy }, "Annuler la demande")),
+    !editing && req !== undefined && h("button", { type: "button", className: "btn btn--ghost btn--sm", onClick: () => { setEditing(true); setValue(current); setMsg(""); } },
+      direct ? "Modifier mon nom" : req ? "Changer ma demande" : "Demander un changement de nom"),
+    editing && h("form", { className: "form", onSubmit: send, style: { maxWidth: "none", marginTop: 8 } },
+      h(Field, { id: "p-newname", label: direct ? "Nouveau nom" : "Nouveau nom demandé", value, onChange: (e) => setValue(e.target.value), maxLength: 60,
+        hint: direct ? null : `Pour éviter les faux noms, ${who} doit accepter le changement.` }),
+      h("div", { className: "btn-row" },
+        h("button", { type: "submit", className: "btn btn--sm", disabled: busy }, busy ? "Envoi…" : direct ? "Enregistrer" : "Envoyer la demande"),
+        h("button", { type: "button", className: "btn btn--ghost btn--sm", onClick: () => setEditing(false) }, "Annuler"))),
+    msg && h("p", { className: "hint" }, msg));
+}
+function AccountWarnings({ auth }) {
+  const list = useWarnings(auth);
+  if (!list.length) return null;
+  return h(Notice, { kind: "warn" },
+    h("strong", null, list.length > 1 ? `${list.length} avertissements reçus ces 12 derniers mois` : "Avertissement reçu"),
+    list.map((w) => h("span", { key: w.id, className: "suspension-reason", style: { fontWeight: 400 } }, formatDate(w.created_at), " : ", w.reason)),
+    h("span", { className: "suspension-reason", style: { fontWeight: 400 } }, "Une nouvelle faute du même type entraînera une suspension."));
 }
 function AccountPage({ auth, store, departments }) {
-  const [form, setForm] = useState({ full_name: "", promotion: "" });
+  const [form, setForm] = useState({ promotion: "" });
   const [msg, setMsg] = useState("");
-  useEffect(() => { if (auth.profile) setForm({ full_name: auth.profile.full_name || "", promotion: auth.profile.promotion || "" }); }, [auth.profile]);
+  useEffect(() => { if (auth.profile) setForm({ promotion: auth.profile.promotion || "" }); }, [auth.profile]);
   if (SB_STATUS !== "ready") return h(Page, { title: "Mon compte", narrow: true }, h(AccountsOff, null));
   if (!auth.ready) return h(Page, { title: "Mon compte", narrow: true }, h("p", { className: "muted" }, "Chargement…"));
   if (!auth.user) return h(Page, { title: "Mon compte", narrow: true }, h(LoginNeeded, { text: "Vous n'êtes pas connecté." }));
   const mine = store.items.filter((w) => w.user_id === auth.user.id);
   const save = async (e) => {
     e.preventDefault();
-    const n = form.full_name.trim();
-    if (n.length < 2 || n.length > 60) { setMsg("Indiquez votre nom complet (2 à 60 caractères)."); return; }
-    const { error } = await sb.from("profiles").update({ full_name: n, promotion: form.promotion.trim() || null }).eq("id", auth.user.id);
+    const { error } = await sb.from("profiles").update({ promotion: form.promotion.trim() || null }).eq("id", auth.user.id);
     setMsg(error ? frError(error) : "Enregistré.");
     if (!error) { auth.reloadProfile(); store.reload(); }
   };
@@ -2022,6 +2229,7 @@ function AccountPage({ auth, store, departments }) {
     auth.recovery && h(PasswordForm, { recovery: true, onDone: auth.endRecovery }),
     auth.profile && !auth.isApproved && h(PendingNotice, { auth }),
     h(CharterNotice, { auth }),
+    h(AccountWarnings, { auth }),
     h("div", { className: "panel" },
       h("p", { style: { marginTop: 0 } }, "Connecté avec ", h("strong", null, auth.user.email), h(StatusBadge, { profile: auth.profile })),
       auth.profile && auth.profile.department && h("p", { className: "muted", style: { marginTop: -6 } }, "Département : ", depName(departments, auth.profile.department)),
@@ -2041,13 +2249,14 @@ function AccountPage({ auth, store, departments }) {
               h("div", { className: "row__sub" }, w.discipline, " · publiée le ", formatDate(w.created_at))),
             h("a", { href: `#/oeuvre/${w.id}/modifier`, className: "btn btn--ghost btn--sm" }, "Modifier"))))),
     h(ProfileCard, { auth }),
-    h("form", { className: "form panel", onSubmit: save, style: { maxWidth: "none" } },
+    h("div", { className: "panel" },
       h("h2", { className: "panel__title" }, "Mon profil"),
-      h(Field, { id: "p-name", label: "Nom complet (signe vos œuvres et messages)", value: form.full_name, onChange: (e) => setForm({ ...form, full_name: e.target.value }), maxLength: 60 }),
-      h(Field, { id: "p-promo", label: "Promotion / filière", value: form.promotion, onChange: (e) => setForm({ ...form, promotion: e.target.value }), maxLength: 80 }),
-      h("button", { type: "submit", className: "btn btn--sm" }, "Enregistrer"),
-      msg && h("p", { className: "hint" }, msg)),
-    !auth.recovery && h(PasswordForm, { recovery: false }),
+      h(NameChange, { auth, store }),
+      h("form", { className: "form", onSubmit: save, style: { maxWidth: "none", marginTop: 16 } },
+        h(Field, { id: "p-promo", label: "Promotion / filière", value: form.promotion, onChange: (e) => setForm({ ...form, promotion: e.target.value }), maxLength: 80 }),
+        h("button", { type: "submit", className: "btn btn--sm" }, "Enregistrer la promotion"),
+        msg && h("p", { className: "hint" }, msg))),
+    !auth.recovery && h(PasswordForm, { recovery: false, email: auth.user.email }),
     !auth.isAdmin && h(DeleteMyAccount, { auth }));
 }
 
@@ -2055,23 +2264,74 @@ function AccountPage({ auth, store, departments }) {
 // L'admin général voit et gère tout, et nomme les responsables.
 // Un responsable (chef de département ou secrétaire) ne voit et ne gère
 // que les étudiants de son département. La base vérifie ces règles.
-function SuspendChooser({ m, onConfirm, onCancel, busy }) {
+// Sanctions : avertissement ou suspension, durée calculée par la base selon le
+// motif et les fautes des 12 derniers mois (sql-ajout-motif-suspension.sql).
+// Sans le script : ancienne suspension avec durée choisie.
+const isMissingFn = (e) => !!e && /schema cache|Could not find|does not exist/i.test(e.message || "");
+async function applySanction(target, s) {
+  if (!s.fallback) return sb.rpc("admin_sanction", { target, p_reason_key: s.reasonKey, p_detail: s.detail || null, p_until: s.until || null, p_indefinite: !!s.indefinite });
+  const r = await sb.rpc("admin_suspend", { target, until: s.until || null });
+  return { data: r.error ? null : "suspension", error: r.error };
+}
+function planText(plan) {
+  if (!plan) return "";
+  const nth = plan.previous === 0 ? "1re fois" : `${plan.previous + 1}e fois`;
+  if (plan.kind === "warning") return `Avertissement (${nth} pour ce type de faute en 12 mois). Pas de suspension.`;
+  if (plan.kind === "suspension") return plan.days ? `Suspension de ${plural(plan.days, "jour", "jours")} (${nth} en 12 mois).` : `Suspension sans date de fin (${nth} en 12 mois).`;
+  return "";
+}
+function SuspendChooser({ m, onConfirm, onCancel, busy, defaultReason, defaultDetail }) {
   const [choice, setChoice] = useState("7");
   const [date, setDate] = useState("");
+  const [reason, setReason] = useState(defaultReason || "");
+  const [detail, setDetail] = useState(defaultDetail || "");
+  const [plan, setPlan] = useState(null);
+  const [planErr, setPlanErr] = useState("");
+  useEffect(() => {
+    let off = false;
+    setPlan(null); setPlanErr("");
+    if (!reason) return;
+    sb.rpc("sanction_plan", { target: m.id, p_reason_key: reason }).then(({ data, error }) => {
+      if (off) return;
+      if (isMissingFn(error)) { setPlan({ kind: "manual", fallback: true }); return; }
+      if (error) { setPlanErr(frError(error)); return; }
+      const row = Array.isArray(data) ? data[0] : data;
+      setPlan(row ? { kind: row.kind, days: row.days, previous: Number(row.previous || 0) } : null);
+    });
+    return () => { off = true; };
+  }, [reason, m.id]);
+  const manual = plan && plan.kind === "manual";
   const until = () => {
     if (choice === "never") return null;
     if (choice === "date") return date ? new Date(date + "T23:59:00").toISOString() : "";
     return new Date(Date.now() + Number(choice) * 24 * 3600 * 1000).toISOString();
   };
-  const ok = choice !== "date" || (date && new Date(date + "T23:59:00") > new Date());
+  const det = detail.trim();
+  const ok = !!reason && !!plan && (reason !== "autre" || det.length >= 3) && (!manual || choice !== "date" || (date && new Date(date + "T23:59:00") > new Date()));
+  const confirm = () => {
+    const u = manual ? until() : null;
+    const summary = plan.kind === "warning" ? "Avertissement"
+      : manual ? (u ? `Suspension jusqu'au ${formatUntil(u)}` : "Suspension sans date de fin")
+      : plan.days ? `Suspension de ${plural(plan.days, "jour", "jours")}` : "Suspension sans date de fin";
+    onConfirm(m, { reasonKey: reason, detail: det, until: u, indefinite: manual && choice === "never", fallback: !!plan.fallback, warning: plan.kind === "warning",
+      summary, reasonText: REASON_LABEL[reason] + (det ? ` : ${det}` : "") });
+  };
   return h("div", { className: "role-editor suspend-chooser" },
-    h("select", { value: choice, onChange: (e) => setChoice(e.target.value), "aria-label": `Durée de la suspension de ${m.full_name}` },
+    h("select", { value: reason, onChange: (e) => setReason(e.target.value), "aria-label": `Motif de la sanction de ${m.full_name}`, className: "suspend-chooser__reason" },
+      h("option", { value: "" }, "Motif (obligatoire)…"),
+      REPORT_REASONS.map(([k, label]) => h("option", { key: k, value: k }, label))),
+    h("input", { type: "text", value: detail, maxLength: 300, onChange: (e) => setDetail(e.target.value), placeholder: reason === "autre" ? "Précisez le motif (obligatoire)" : "Précision (facultatif)", "aria-label": "Précision sur le motif", className: "suspend-chooser__detail" }),
+    manual && h("select", { value: choice, onChange: (e) => setChoice(e.target.value), "aria-label": `Durée de la suspension de ${m.full_name}` },
       h("option", { value: "1" }, "1 jour"), h("option", { value: "3" }, "3 jours"), h("option", { value: "7" }, "7 jours"),
       h("option", { value: "15" }, "15 jours"), h("option", { value: "30" }, "30 jours"),
       h("option", { value: "date" }, "Jusqu'à une date…"), h("option", { value: "never" }, "Sans date de fin")),
-    choice === "date" && h("input", { type: "date", value: date, onChange: (e) => setDate(e.target.value), "aria-label": "Date de fin" }),
-    h("button", { className: "btn btn--danger btn--sm", disabled: busy || !ok, onClick: () => onConfirm(m, until()) }, "Suspendre"),
-    h("button", { className: "btn btn--ghost btn--sm", onClick: onCancel }, "Annuler"));
+    manual && choice === "date" && h("input", { type: "date", value: date, onChange: (e) => setDate(e.target.value), "aria-label": "Date de fin" }),
+    reason && plan && !manual && h("p", { className: "suspend-chooser__plan" }, "Sanction prévue : ", h("strong", null, planText(plan))),
+    reason && manual && !plan.fallback && h("p", { className: "suspend-chooser__plan" }, "Motif « autre » : choisissez la durée."),
+    planErr && h("p", { className: "form-error", style: { flexBasis: "100%" } }, planErr),
+    h("button", { className: "btn btn--danger btn--sm", disabled: busy || !ok, onClick: confirm }, plan && plan.kind === "warning" ? "Donner l'avertissement" : "Suspendre"),
+    h("button", { className: "btn btn--ghost btn--sm", onClick: onCancel }, "Annuler"),
+    h("p", { className: "hint suspend-chooser__note" }, "L'étudiant verra le motif sur son compte."));
 }
 function RoleEditor({ m, departments, onSave, busy }) {
   const [role, setRole] = useState(m.role === "staff" ? "staff" : "student");
@@ -2085,6 +2345,85 @@ function RoleEditor({ m, departments, onSave, busy }) {
       h("option", { value: "student" }, "Étudiant"),
       h("option", { value: "staff" }, "Responsable (chef ou secrétaire)")),
     h("button", { className: "btn btn--ghost btn--sm", disabled: busy || !changed || (role === "staff" && !dep), onClick: () => onSave(m, role, dep || null) }, "Enregistrer"));
+}
+// Onglet « Changements de nom » : un étudiant ne change de nom qu'avec l'accord d'un responsable
+function NameRequestsTab({ auth, list, members, departments, onChanged }) {
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(null);
+  if (list === "missing") return h(Notice, { kind: "warn" }, "Les demandes de changement de nom ne sont pas encore activées : lancez le script sql-ajout-nom.sql dans Supabase (voir le guide).");
+  if (!list) return h("p", { className: "muted" }, "Chargement…");
+  const decide = async (r, approve) => {
+    const m = (members || []).find((x) => x.id === r.user_id) || {};
+    if (approve && !window.confirm(`Accepter que « ${m.full_name || "ce compte"} » s'appelle désormais « ${r.new_name} » ? Ses œuvres et messages porteront ce nouveau nom.`)) return;
+    setBusy(r.user_id);
+    const { error: e } = await sb.rpc("resolve_name_request", { target: r.user_id, approve });
+    setBusy(null);
+    if (e) { setError(frError(e)); return; }
+    onChanged();
+  };
+  return h(React.Fragment, null,
+    h("p", { className: "muted" }, "Un étudiant ne peut pas changer lui-même le nom avec lequel il s'est inscrit : il en fait la demande ici. ",
+      auth.isAdmin ? "Les demandes des responsables de département arrivent aussi ici." : "Vous voyez les demandes des étudiants de votre département."),
+    error && h(Notice, { kind: "error" }, error),
+    list.length === 0
+      ? h("div", { className: "empty" }, h("strong", null, "Aucune demande de changement de nom"), "Les demandes apparaîtront ici.")
+      : h("div", { className: "rows" }, list.map((r) => {
+          const m = (members || []).find((x) => x.id === r.user_id) || { id: r.user_id };
+          return h("div", { key: r.user_id, className: "row" },
+            h(Avatar, { p: m, size: 48 }),
+            h("div", { className: "row__main" },
+              h("div", { className: "row__title" }, m.full_name || "Compte", " → ", h("span", { style: { color: "var(--accent)" } }, r.new_name)),
+              h("div", { className: "row__sub" }, m.department ? depName(departments, m.department) : (m.role === "staff" ? "Responsable" : "Sans département"),
+                m.email ? ` · ${m.email}` : "", ` · demandé le ${formatDateTime(r.created_at)}`)),
+            h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
+              h("button", { className: "btn btn--ok btn--sm", disabled: busy === r.user_id, onClick: () => decide(r, true) }, "Accepter"),
+              h("button", { className: "btn btn--danger btn--sm", disabled: busy === r.user_id, onClick: () => decide(r, false) }, "Refuser"))));
+        })));
+}
+// Onglet « Contestations » (admin général seulement)
+function AppealsTab({ list, members, departments, onChanged }) {
+  const [answers, setAnswers] = useState({});
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState("");
+  if (list === "missing") return h(Notice, { kind: "warn" }, "Les contestations ne sont pas encore activées : lancez le script sql-ajout-motif-suspension.sql dans Supabase (voir le guide).");
+  if (!list) return h("p", { className: "muted" }, "Chargement…");
+  const open = list.filter((a) => a.status === "open");
+  const done = list.filter((a) => a.status !== "open").slice(0, 30);
+  const decide = async (a, accept) => {
+    const m = (members || []).find((x) => x.id === a.user_id) || {};
+    if (!window.confirm(accept ? `Accepter la contestation de ${m.full_name || "cet étudiant"} ? Son compte sera réactivé tout de suite.` : `Rejeter la contestation de ${m.full_name || "cet étudiant"} ? La suspension continue.`)) return;
+    setBusy(a.id);
+    const { error: e } = await sb.rpc("resolve_appeal", { p_id: a.id, p_accept: accept, p_answer: (answers[a.id] || "").trim() || null });
+    setBusy(null);
+    if (e) { setError(frError(e)); return; }
+    onChanged();
+  };
+  const row = (a) => {
+    const m = (members || []).find((x) => x.id === a.user_id) || { id: a.user_id };
+    return h("div", { key: a.id, className: "row report-row" },
+      h(Avatar, { p: m, size: 48 }),
+      h("div", { className: "row__main" },
+        h("div", { className: "row__title" }, h("a", { href: routes.student(a.user_id) }, m.full_name || "Étudiant")),
+        h("div", { className: "row__sub" }, m.department ? depName(departments, m.department) : "Sans département",
+          " · suspendu le ", formatDateTime(a.suspended_at), a.suspended_until ? ` jusqu'au ${formatUntil(a.suspended_until)}` : ", sans date de fin"),
+        h("p", { className: "report-outcome", style: { color: "var(--ink)" } }, "Motif : ", a.suspension_reason || "—"),
+        h("blockquote", { className: "report-quote" }, a.message),
+        h("div", { className: "row__sub" }, "Contestation envoyée le ", formatDateTime(a.created_at)),
+        a.status !== "open" && h("p", { className: "report-outcome" }, a.status === "accepted" ? "Acceptée, compte réactivé" : "Rejetée", a.decided_at ? `, le ${formatDateTime(a.decided_at)}` : "",
+          a.answer ? ` · Réponse : ${a.answer}` : ""),
+        a.status === "open" && h("input", { type: "text", className: "suspend-chooser__detail", style: { width: "100%", marginTop: 8, boxSizing: "border-box" }, maxLength: 1000, value: answers[a.id] || "",
+          onChange: (e) => setAnswers({ ...answers, [a.id]: e.target.value }), placeholder: "Réponse à l'étudiant (facultatif, il la verra)", "aria-label": "Réponse à l'étudiant" })),
+      a.status === "open" && h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
+        h("button", { className: "btn btn--ok btn--sm", disabled: busy === a.id, onClick: () => decide(a, true) }, "Accepter"),
+        h("button", { className: "btn btn--danger btn--sm", disabled: busy === a.id, onClick: () => decide(a, false) }, "Rejeter"))));
+  };
+  return h(React.Fragment, null,
+    h("p", { className: "muted" }, "Un étudiant suspendu peut contester la décision dans les 7 jours. Accepter réactive son compte tout de suite ; rejeter laisse la suspension. Il voit votre décision et votre réponse sur son compte."),
+    error && h(Notice, { kind: "error" }, error),
+    open.length === 0 ? h("div", { className: "empty" }, h("strong", null, "Aucune contestation à traiter"), "Les contestations des étudiants suspendus apparaîtront ici.")
+      : h("div", { className: "rows" }, open.map(row)),
+    done.length > 0 && h("h3", { style: { marginTop: 24 } }, "Déjà traitées"),
+    done.length > 0 && h("div", { className: "rows" }, done.map(row)));
 }
 // Onglet « Signalements » de l'espace admin / gestion
 function ReportsTab({ auth, store, departments, onChanged }) {
@@ -2144,14 +2483,13 @@ function ReportsTab({ auth, store, departments, onChanged }) {
     setBusy(null);
     refresh();
   };
-  const suspend = async (m, until) => {
-    const msg = until ? `Suspendre ${m.full_name} jusqu'au ${formatUntil(until)} ? Son compte redeviendra actif automatiquement à cette date.` : `Suspendre ${m.full_name} sans date de fin ? Il faudra le réactiver vous-même.`;
-    if (!window.confirm(msg)) return;
+  const suspend = async (m, sc) => {
+    if (!window.confirm(`${sc.summary} pour ${m.full_name} ?\n\nMotif montré à l'étudiant : ${sc.reasonText}`)) return;
     const g = groups.find((x) => x.key === suspending);
     setBusy(suspending);
-    const { error: e } = await sb.rpc("admin_suspend", { target: m.id, until });
+    const { data, error: e } = await applySanction(m.id, sc);
     if (e) setError(frError(e));
-    else if (g && view === "open") await resolve(g, "suspended");
+    else if (g && view === "open") await resolve(g, data === "warning" ? "warned" : "suspended");
     setBusy(null);
     setSuspending(null);
     refresh();
@@ -2184,11 +2522,12 @@ function ReportsTab({ auth, store, departments, onChanged }) {
           r.handled_by_name ? ` par ${r.handled_by_name}` : "", r.handled_at ? `, le ${formatDateTime(r.handled_at)}` : "")),
       h("div", { className: "row__actions" },
         suspending === g.key
-          ? h(SuspendChooser, { m: { id: r.target_user, full_name: r.target_name }, busy: isBusy, onConfirm: suspend, onCancel: () => setSuspending(null) })
+          ? h(SuspendChooser, { m: { id: r.target_user, full_name: r.target_name }, busy: isBusy, onConfirm: suspend, onCancel: () => setSuspending(null),
+            defaultReason: r.reason, defaultDetail: `${({ work: "œuvre signalée", comment: "commentaire signalé", topic: "sujet signalé", post: "réponse signalée" })[r.target_type]}${r.snapshot ? ` « ${r.snapshot.length > 80 ? r.snapshot.slice(0, 80) + "…" : r.snapshot} »` : ""}` })
           : h("div", { className: "btn-row" },
               r.item_exists && h("a", { href: reportLink(r), className: "btn btn--ghost btn--sm" }, "Voir"),
               r.item_exists && h("button", { className: "btn btn--danger btn--sm", disabled: isBusy, onClick: () => removeItem(g) }, "Supprimer le contenu"),
-              view === "open" && r.target_role === "student" && h("button", { className: "btn btn--danger btn--sm", disabled: isBusy, onClick: () => setSuspending(g.key) }, "Suspendre l'auteur…"),
+              view === "open" && r.target_role === "student" && h("button", { className: "btn btn--danger btn--sm", disabled: isBusy, onClick: () => setSuspending(g.key) }, "Sanctionner l'auteur…"),
               view === "open" && h("button", { className: "btn btn--ok btn--sm", disabled: isBusy, onClick: () => dismiss(g) }, "Classer sans suite"))));
   }));
   return h(React.Fragment, null,
@@ -2201,6 +2540,8 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [suspending, setSuspending] = useState(null);
+  const [nameReqs, setNameReqs] = useState(null);
+  const [appeals, setAppeals] = useState(null);
   const load = useCallback(async () => {
     const { data, error: e } = await sb.rpc("admin_list_members");
     if (e) { setError(frError(e)); setMembers([]); return; }
@@ -2213,7 +2554,13 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
       list.forEach((m) => { if (byId[m.id]) { m.avatar_url = byId[m.id].avatar_url || null; m.has_photo_col = "avatar_url" in byId[m.id]; } });
     }
     setMembers(list);
-  }, []);
+    const nr = await sb.from("name_requests").select("*").neq("user_id", auth.user ? auth.user.id : "").order("created_at", { ascending: true });
+    setNameReqs(nr.error ? (/name_requests|schema cache|does not exist|Could not find/i.test(nr.error.message || "") ? "missing" : []) : (nr.data || []));
+    if (auth.isAdmin) {
+      const ap = await sb.from("appeals").select("*").order("created_at", { ascending: false }).limit(200);
+      setAppeals(ap.error ? "missing" : (ap.data || []));
+    }
+  }, [auth.user && auth.user.id, auth.isAdmin]);
   const isManager = auth.isManager;
   useEffect(() => { if (isManager) load(); }, [isManager, load]);
   const title = auth.isStaff ? "Gestion du département" : "Espace admin";
@@ -2251,11 +2598,10 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
     if (err) { setError(frError(err)); return; }
     store.reload();
   };
-  const suspend = async (m, until) => {
-    const msg = until ? `Suspendre ${m.full_name} jusqu'au ${formatUntil(until)} ? Son compte redeviendra actif automatiquement à cette date.` : `Suspendre ${m.full_name} sans date de fin ? Il faudra le réactiver vous-même.`;
-    if (!window.confirm(msg)) return;
+  const suspend = async (m, sc) => {
+    if (!window.confirm(`${sc.summary} pour ${m.full_name} ?\n\nMotif montré à l'étudiant : ${sc.reasonText}`)) return;
     setBusyId(m.id);
-    const { error: e } = await sb.rpc("admin_suspend", { target: m.id, until });
+    const { error: e } = await applySanction(m.id, sc);
     setBusyId(null);
     setSuspending(null);
     after(e);
@@ -2270,7 +2616,8 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   };
   const canDeleteAccount = (m) => m.role !== "admin" && (auth.isAdmin || (m.role === "student" && m.department && m.department === myDep));
   const pending = (members || []).filter((m) => m.status === "pending");
-  const tabs = [["inscriptions", `Inscriptions en attente${members ? ` (${pending.length})` : ""}`], ["membres", auth.isAdmin ? "Tous les comptes" : "Étudiants du département"], ["oeuvres", "Œuvres"], ["signalements", `Signalements${reportCount ? ` (${reportCount})` : ""}`]];
+  const tabs = [["inscriptions", `Inscriptions en attente${members ? ` (${pending.length})` : ""}`], ["membres", auth.isAdmin ? "Tous les comptes" : "Étudiants du département"], ["noms", `Changements de nom${Array.isArray(nameReqs) && nameReqs.length ? ` (${nameReqs.length})` : ""}`],
+    ...(auth.isAdmin ? [["contestations", `Contestations${Array.isArray(appeals) && appeals.some((a) => a.status === "open") ? ` (${appeals.filter((a) => a.status === "open").length})` : ""}`]] : []), ["oeuvres", "Œuvres"], ["signalements", `Signalements${reportCount ? ` (${reportCount})` : ""}`]];
   const memberRow = (m) => h("div", { key: m.id, className: "row" },
     h(Avatar, { p: m, size: 48 }),
     h("div", { className: "row__main" },
@@ -2285,11 +2632,15 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
       m.role === "student" && suspending !== m.id && h("div", { className: "btn-row" },
         effStatus(m) !== "approved" && h("button", { className: "btn btn--ok btn--sm", disabled: busyId === m.id, onClick: () => setStatus(m, "approved") }, m.status === "refused" ? "Réactiver" : "Valider"),
         m.status === "pending" && h("button", { className: "btn btn--danger btn--sm", disabled: busyId === m.id, onClick: () => setStatus(m, "refused") }, "Refuser"),
-        effStatus(m) === "approved" && h("button", { className: "btn btn--danger btn--sm", disabled: busyId === m.id, onClick: () => setSuspending(m.id) }, "Suspendre…")),
+        effStatus(m) === "approved" && h("button", { className: "btn btn--danger btn--sm", disabled: busyId === m.id, onClick: () => setSuspending(m.id) }, "Sanctionner…")),
       m.role === "student" && suspending === m.id && h(SuspendChooser, { m, busy: busyId === m.id, onConfirm: suspend, onCancel: () => setSuspending(null) }),
       tab === "membres" && canDeleteAccount(m) && h("button", { className: "link-btn link-btn--danger", disabled: busyId === m.id, onClick: () => deleteAccount(m) }, "Supprimer le compte")));
   let body;
-  if (tab === "signalements") {
+  if (tab === "contestations" && auth.isAdmin) {
+    body = h(AppealsTab, { list: appeals, members, departments, onChanged: () => { load(); store.reload(); onMembersChanged(); } });
+  } else if (tab === "noms") {
+    body = h(NameRequestsTab, { auth, list: nameReqs, members, departments, onChanged: () => { load(); store.reload(); onMembersChanged(); } });
+  } else if (tab === "signalements") {
     body = h(ReportsTab, { auth, store, departments, onChanged: onReportsChanged });
   } else if (tab === "oeuvres") {
     const works = store.items.filter((w) => canModerate(auth, w.author));
@@ -2429,7 +2780,7 @@ function useStatusNotice(auth) {
   if (p.status === "refused" && effStatus(p) === "approved") return null; // suspension terminée
   const sig = p.status + "@" + p.reviewed_at;
   if (ack === sig) return null;
-  return { status: p.status, until: p.suspended_until, name: p.full_name, close: () => { memSet(key, sig); setAck(sig); } };
+  return { status: p.status, until: p.suspended_until, name: p.full_name, reason: p.suspension_reason || "", close: () => { memSet(key, sig); setAck(sig); } };
 }
 function StatusBanner({ notice }) {
   if (!notice) return null;
@@ -2437,10 +2788,11 @@ function StatusBanner({ notice }) {
   return h("div", { className: "status-banner" + (ok ? "" : " status-banner--refused"), role: "status" },
     h("div", { className: "wrap status-banner__inner" },
       h("div", { className: "status-banner__text" },
-        h("strong", null, ok ? `Bonne nouvelle, ${notice.name} : votre inscription est validée !` : notice.until ? `Votre compte est suspendu jusqu'au ${formatUntil(notice.until)}.` : "Votre inscription n'a pas été acceptée."),
+        h("strong", null, ok ? `Bonne nouvelle, ${notice.name} : votre inscription est validée !` : notice.until ? `Votre compte est suspendu jusqu'au ${formatUntil(notice.until)}.` : notice.reason ? "Votre compte est suspendu." : "Votre inscription n'a pas été acceptée."),
         h("span", null, ok
           ? " Vous pouvez maintenant publier vos œuvres, commenter et participer à la discussion."
-          : notice.until ? " Il redeviendra actif automatiquement à cette date." : " Si vous êtes bien étudiant de l'Académie, contactez un responsable de votre département.")),
+          : notice.until ? " Il redeviendra actif automatiquement à cette date." : notice.reason ? " Votre compte est suspendu sans date de fin." : " Si vous êtes bien étudiant de l'Académie, contactez un responsable de votre département."),
+        !ok && notice.reason && h("span", { className: "suspension-reason" }, "Motif : ", notice.reason)),
       h("div", { className: "btn-row" },
         ok && h("a", { href: "#/publier", className: "btn btn--sm status-banner__cta", onClick: notice.close }, "Publier une œuvre"),
         h("button", { className: "btn btn--ghost btn--sm status-banner__close", onClick: notice.close }, "Fermer"))));
@@ -2517,6 +2869,10 @@ function useAuth() {
       data.status = "approved";
       data.suspended_until = null;
     }
+    if (data && data.status === "refused") {
+      const sr = await sb.from("suspension_reasons").select("reason, decided_at").eq("user_id", uid).maybeSingle();
+      if (!sr.error && sr.data) { data.suspension_reason = sr.data.reason; data.suspension_at = sr.data.decided_at; }
+    }
     setProfile(data || { id: uid, full_name: "Étudiant", promotion: "", role: "student", status: "pending" });
   }, [uid]);
   useEffect(() => { loadProfile(); }, [loadProfile]);
@@ -2561,13 +2917,16 @@ function useDepartments() {
   }, []);
   return list;
 }
-function usePendingCount(isAdmin) {
+function usePendingCount(isAdmin, uid) {
   const [n, setN] = useState(0);
   const load = useCallback(async () => {
     if (!isAdmin) { setN(0); return; }
     const { count } = await sb.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending");
-    setN(count || 0);
-  }, [isAdmin]);
+    // Demandes de changement de nom (sql-ajout-nom.sql)
+    const names = await sb.from("name_requests").select("user_id", { count: "exact", head: true }).neq("user_id", uid || "");
+    const apps = await sb.from("appeals").select("id", { count: "exact", head: true }).eq("status", "open").neq("user_id", uid || "");
+    setN((count || 0) + (names.error ? 0 : names.count || 0) + (apps.error ? 0 : apps.count || 0));
+  }, [isAdmin, uid]);
   useEffect(() => {
     load();
     if (!isAdmin) return;
@@ -2611,13 +2970,14 @@ function App() {
   const route = useRoute();
   const store = useWorks();
   const auth = useAuth();
-  const [pendingCount, reloadPending] = usePendingCount(auth.isManager);
+  const [pendingCount, reloadPending] = usePendingCount(auth.isManager, auth.user && auth.user.id);
   const [reportCount, reloadReports] = useReportCount(auth.isManager);
   const departments = useDepartments();
   const newCounts = useNewCounts(store, auth, route);
   const news = useNews();
   const actuNew = useActuNew(news, auth, route);
   const statusNotice = useStatusNotice(auth);
+  const warnings = useWarnings(auth);
   useEffect(() => {
     let t = PAGE_TITLES[route.page];
     if (route.page === "home" && route.discipline) t = route.discipline;
@@ -2649,6 +3009,7 @@ function App() {
     h(Header, { route, auth, pendingCount: pendingCount + reportCount, newCounts, actuNew }),
     h(StatusBanner, { notice: statusNotice }),
     h(PhotoBanner, { auth, route }),
+    h(WarningBanner, { auth, warnings }),
     page,
     h(Footer, null));
 }
