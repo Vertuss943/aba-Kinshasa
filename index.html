@@ -368,6 +368,55 @@ main{flex:1}
 .suspend-chooser__note{flex-basis:100%;margin:0}
 .appeal-box{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
 .suspend-chooser__plan{flex-basis:100%;margin:2px 0;font-size:14px}
+/* Anciens étudiants */
+.alumni-form{display:grid;grid-template-columns:1fr;gap:6px;max-width:520px}
+.alumni-form select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
+.alumni-pick{display:grid;gap:4px;max-height:320px;overflow:auto;margin-top:6px}
+.alumni-members{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13.5px}
+.alumni-member{background:var(--accent-soft);border-radius:999px;padding:2px 10px}
+.alumni-batch{margin-top:28px}
+.alumni-person{margin:14px 0}
+.alumni-person__name{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink);text-decoration:none}
+.alumni-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}
+.alumni-thumb{display:block;margin:0;color:var(--ink);font-size:13px}
+.alumni-thumb img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:var(--accent-soft);display:block}
+.alumni-thumb figcaption{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Rentrée */
+.renew-line{margin:6px 0;font-size:14.5px;line-height:1.45}
+.renew-form{display:flex;flex-direction:column;gap:6px}
+.renew-form__row{display:flex;gap:8px;align-items:center}
+.renew-form__row input{width:9em;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
+.renew-group{margin:10px 0}
+.renew-group__title{font-size:15px}
+.renew-group__item{margin-left:26px;display:flex}
+/* Chargement page par page */
+.more-row{display:flex;justify-content:center;margin:22px 0 8px}
+.zip-pick{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.zip-pick select{padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;max-width:12em}
+/* Résultats */
+.results-group{margin-top:16px}
+.results-list{display:grid;gap:2px}
+.result-row{padding:10px 0;border-bottom:1px solid var(--line)}
+.result-row:last-child{border-bottom:0}
+.result-row__main{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.result-row__course{flex:1 1 12em;font-weight:600;color:var(--ink)}
+.result-row__score{font-weight:700;color:var(--accent);white-space:nowrap}
+.result-row__credits{font-size:13px}
+.result-row__appeal{font-size:14px;margin-top:4px}
+.result-appeal{margin:6px 0 0;font-size:14px;padding:8px 10px;border-radius:8px;background:#FFF6E0}
+.result-appeal--accepted{background:#E8F4EC}
+.result-appeal--rejected{background:#FDECEA}
+.result-appeal-form{display:grid;gap:6px;margin-top:8px}
+.result-appeal-form textarea,.appeal-answer textarea,#rs-csv{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;box-sizing:border-box}
+.results-avg{margin:12px 0 0;font-size:15px}
+.score-list{display:grid;gap:4px;max-height:420px;overflow:auto;margin-top:6px}
+.score-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}
+.score-row input{width:5.5em;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:15px;text-align:right}
+.appeal-answer{display:grid;gap:4px;margin-top:8px;max-width:520px}
+.appeal-answer input{padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+/* Visiteurs */
+.comment--visitor .badge{margin:0 6px}
+.contact-artist{margin-top:24px}
 </style>
 </head>
 <body>
@@ -516,17 +565,20 @@ const CHARTER = {
       "title": "2. Les droits d'auteur sur les œuvres",
       "paras": [
         "Une œuvre est protégée par le droit d'auteur dès sa création, sans aucune démarche à faire. En RDC, c'est l'ordonnance-loi de 1986 sur le droit d'auteur qui s'applique.",
-        "L'étudiant garde tous les droits sur les œuvres qu'il publie. En les publiant, il autorise seulement l'Académie à les montrer sur ce site, gratuitement et sans exclusivité. Il peut retirer cette autorisation à tout moment en supprimant l'œuvre.",
+        "L'étudiant garde tous les droits sur les œuvres qu'il publie. En les publiant, il autorise seulement l'Académie à les montrer sur ce site et à en garder une copie d'archive, gratuitement et sans exclusivité. Il peut retirer une œuvre à tout moment en la supprimant.",
         "En publiant, l'étudiant confirme que l'œuvre est la sienne, ou qu'il a le droit de la montrer.",
-        "Personne ne peut reprendre, copier, modifier ou vendre l'œuvre d'un autre étudiant sans l'accord de son auteur."
+        "Personne ne peut reprendre, copier, modifier ou vendre l'œuvre d'un autre étudiant sans l'accord de son auteur.",
+        "Chaque année, l'étudiant dispose d'au moins 15 jours, en général 30, pour télécharger ses œuvres de l'année écoulée ; elles restent ensuite sur le site en petites vignettes. À la fin de ses études, il a le même délai, puis son compte est supprimé (profil, photo, commentaires et messages) : seuls son nom, le titre et une petite vignette de chaque œuvre restent dans la page « Anciens étudiants »."
       ]
     },
     {
       "title": "3. Votre compte",
       "paras": [
         "Chaque étudiant a une photo de profil : une photo récente sur un fond uni, où son visage est bien visible. Sans photo, on ne peut ni publier, ni commenter, ni participer à la discussion.",
-        "Le nom donné à l'inscription signe les œuvres et les messages. Pour le changer, l'étudiant en fait la demande sur le site ; le changement n'a lieu qu'avec l'accord du chef de son département ou de l'administration générale.",
-        "Pour changer son mot de passe, il faut d'abord taper l'ancien. En cas d'oubli, le lien « Mot de passe oublié » envoie un e-mail pour en choisir un nouveau. Pour supprimer son compte, il faut aussi taper son mot de passe."
+        "Le nom donné à l'inscription signe les œuvres et les messages. L'étudiant ne peut changer lui-même ni son nom ni sa promotion : s'il pense qu'une information est fausse, il fait une demande de modification sur le site, et le changement n'a lieu qu'avec l'accord du chef de son département ou de l'administration générale. Sinon, elle reste la même toute l'année.",
+        "Pour changer son mot de passe, il faut d'abord taper l'ancien. En cas d'oubli, le lien « Mot de passe oublié » envoie un e-mail pour en choisir un nouveau. Pour supprimer son compte, il faut aussi taper son mot de passe.",
+        "À chaque rentrée, l'étudiant confirme sa promotion sur le site ; il peut de nouveau publier une fois que son chef de département l'a validée. Ses sanctions passées restent prises en compte.",
+        "Chaque étudiant voit ses résultats dans « Mes résultats », et personne d'autre que lui, le chef de son département et l'administration générale ne peut les voir."
       ]
     },
     {
@@ -557,14 +609,16 @@ const CHARTER = {
       "title": "6. Qui décide",
       "paras": [
         "Les responsables d'un département (chef de département et secrétaires) appliquent les sanctions aux étudiants de leur département. L'administration générale peut le faire pour tous les étudiants, et c'est elle qui décide des contestations.",
-        "Tout membre validé peut signaler une œuvre, un commentaire ou un message de la discussion qui ne respecte pas cette charte, avec le bouton « Signaler ». Seuls les responsables concernés voient le signalement ; la personne signalée ne sait pas qui l'a signalée. Un signalement n'entraîne aucune sanction automatique : un responsable examine d'abord le contenu."
+        "Tout membre validé peut signaler une œuvre, un commentaire ou un message de la discussion qui ne respecte pas cette charte, avec le bouton « Signaler ». Seuls les responsables concernés voient le signalement ; la personne signalée ne sait pas qui l'a signalée. Un signalement n'entraîne aucune sanction automatique : un responsable examine d'abord le contenu.",
+        "Les visiteurs sans compte peuvent regarder les œuvres et les actualités. Leurs commentaires n'apparaissent qu'après validation par le département de l'artiste. Ils peuvent aussi écrire au département pour contacter un artiste : leurs coordonnées ne sont vues que par le chef de ce département et l'administration générale, qui transmettent la demande à l'étudiant."
       ]
     },
     {
       "title": "7. Être informé et contester",
       "paras": [
         "L'étudiant sanctionné voit sur son compte le motif de la sanction et, pour une suspension, sa date de fin. Il voit aussi ses avertissements.",
-        "Il peut contester une suspension directement sur le site, une fois, dans les 7 jours. L'administration générale accepte la contestation, et le compte est réactivé tout de suite, ou la rejette. L'étudiant voit la décision et la réponse sur son compte."
+        "Il peut contester une suspension directement sur le site, une fois, dans les 7 jours. L'administration générale accepte la contestation, et le compte est réactivé tout de suite, ou la rejette. L'étudiant voit la décision et la réponse sur son compte.",
+        "Il peut aussi faire un recours sur une note qu'il pense erronée, une fois par note, dans les 15 jours après sa publication. Le chef de son département ou l'administration générale y répond sur le site et corrige la note si le recours est accepté."
       ]
     },
     {
@@ -739,7 +793,7 @@ function plural(n, one, many) {
 function rowToWork(r) {
   const p = r.profiles;
   // On ne garde que ce qui sert à l'affichage (nom, photo, rôle, département)
-  const author = p ? { id: p.id, full_name: p.full_name, promotion: p.promotion, role: p.role, department: p.department || null, avatar_url: p.avatar_url || null }
+  const author = p ? { id: p.id, full_name: p.full_name, promotion: p.promotion, role: p.role, department: p.department || null, avatar_url: p.avatar_url || null, alumni_batch: p.alumni_batch || null }
     : { id: r.user_id, full_name: "Étudiant", promotion: "", role: "student", department: null, avatar_url: null };
   const { profiles, ...rest } = r;
   return { ...rest, author };
@@ -766,6 +820,8 @@ function parseRoute() {
   if (a === "compte") return { page: "account" };
   if (a === "a-propos") return { page: "about" };
   if (a === "charte") return { page: "charter" };
+  if (a === "anciens") return { page: "alumni" };
+  if (a === "resultats") return { page: "results" };
   if (a === "nouveautes") return { page: "news" };
   if (a === "actualites" && b === "nouvelle") return { page: "actu-edit", actuId: null };
   if (a === "actualites" && b && c === "modifier") return { page: "actu-edit", actuId: b };
@@ -895,6 +951,9 @@ function AppealBox({ auth }) {
 }
 function PendingNotice({ auth }) {
   if (!auth.profile) return h("p", { className: "muted" }, "Chargement…");
+  if (auth.profile.alumni && auth.profile.alumni.status === "archived") {
+    return h(Notice, null, `Vous êtes ancien étudiant (${auth.profile.alumni.label}). Vos œuvres ont été archivées${auth.profile.alumni.archived_at ? " le " + formatDate(auth.profile.alumni.archived_at) : ""} : vous pouvez toujours vous connecter et voir le site, mais plus publier, commenter ni discuter.`);
+  }
   if (auth.profile.status === "refused") {
     if (suspendedUntil(auth.profile)) {
       return h(React.Fragment, null,
@@ -920,16 +979,30 @@ const MAX_INPUT = 25 * 1024 * 1024;   // photo choisie (avant réduction)
 const MAX_UPLOAD = 5 * 1024 * 1024;   // limite du stockage
 const SHRINK_WORK = { maxSide: 2000, target: 600 * 1024 };
 const SHRINK_AVATAR = { maxSide: 600, target: 150 * 1024 };
+const canShrink = () => typeof window.createImageBitmap === "function";
 async function shrinkImage(file, opts) {
-  const { maxSide, target } = opts || SHRINK_WORK;
-  if (!file || file.type === "image/gif" || typeof window.createImageBitmap !== "function") return file;
+  if (!file || file.type === "image/gif" || !canShrink()) return file;
   try {
+    return await renderJpeg(file, opts || SHRINK_WORK, false);
+  } catch (e) {
+    console.warn("Image non réduite :", e);
+    return file;
+  }
+}
+// Vignette d'archive (aussi pour les GIF : première image). Lève une erreur si impossible.
+async function makeThumb(blob) {
+  if (!canShrink()) throw new Error("Ce navigateur ne sait pas créer les vignettes. Utilisez Chrome ou Edge récent.");
+  return renderJpeg(blob, { maxSide: 400, target: 40 * 1024 }, true);
+}
+async function renderJpeg(file, opts, force) {
+  const { maxSide, target } = opts;
+  {
     let bmp;
     try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) { bmp = await createImageBitmap(file); }
     const w0 = bmp.width, h0 = bmp.height;
-    if (!w0 || !h0) return file;
+    if (!w0 || !h0) { if (force) throw new Error("image illisible"); return file; }
     let scale = Math.min(1, maxSide / Math.max(w0, h0));
-    if (scale === 1 && file.size <= target && file.type === "image/jpeg") return file;
+    if (!force && scale === 1 && file.size <= target && file.type === "image/jpeg") return file;
     const qualities = [0.85, 0.8, 0.75, 0.75, 0.75, 0.75];
     let best = null;
     for (let i = 0; i < qualities.length; i++) {
@@ -938,23 +1011,21 @@ async function shrinkImage(file, opts) {
       const c = document.createElement("canvas");
       c.width = w; c.height = hh;
       const ctx = c.getContext("2d");
-      if (!ctx) return file;
+      if (!ctx) { if (force) throw new Error("vignette impossible"); return file; }
       ctx.fillStyle = "#fff"; // fond blanc à la place de la transparence
       ctx.fillRect(0, 0, w, hh);
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(bmp, 0, 0, w, hh);
       const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", qualities[i]));
-      if (!blob) return file;
+      if (!blob) { if (force) throw new Error("vignette impossible"); return file; }
       best = blob;
       if (blob.size <= target) break;
     }
     if (bmp.close) bmp.close();
-    if (!best || (best.size >= file.size && file.size <= MAX_UPLOAD)) return file;
+    if (!best) { if (force) throw new Error("vignette impossible"); return file; }
+    if (!force && best.size >= file.size && file.size <= MAX_UPLOAD) return file;
     const name = (file.name || "image").replace(/\.[^.]+$/, "") + ".jpg";
     return new File([best], name, { type: "image/jpeg" });
-  } catch (e) {
-    console.warn("Image non réduite :", e);
-    return file;
   }
 }
 const TOO_BIG = "Cette image est trop lourde, même réduite (5 Mo maximum). Choisissez-en une plus légère.";
@@ -1152,6 +1223,8 @@ function Header({ route, auth, pendingCount, newCounts, actuNew }) {
         h("div", { className: "drawer__section" },
           h("p", { className: "drawer__heading" }, "Mon espace"),
           auth.user && h("a", { href: "#/recherche/", tabIndex: open ? 0 : -1, className: "drawer__link" }, "Rechercher"),
+          h("a", { href: "#/anciens", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "alumni" ? " active" : "") }, "Anciens étudiants"),
+          auth.user && (auth.isManager || (auth.profile && auth.profile.role === "student")) && h("a", { href: "#/resultats", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "results" ? " active" : "") }, auth.isManager ? "Résultats des étudiants" : "Mes résultats"),
           h("a", { href: "#/publier", tabIndex: open ? 0 : -1, className: "drawer__link" }, "+ Publier une œuvre"),
           auth.isManager && h("a", { href: "#/admin", tabIndex: open ? 0 : -1, className: "drawer__link" }, auth.isAdmin ? "Espace admin" : "Gestion du département", h(NewCount, { n: pendingCount })),
           h("a", { href: auth.user ? "#/compte" : "#/connexion", tabIndex: open ? 0 : -1, className: "drawer__link" }, auth.user ? "Mon compte" : "Connexion / Inscription")))));
@@ -1165,14 +1238,14 @@ function Footer() {
           h("p", { className: "footer__name" }, SITE_NAME),
           h("p", { style: { margin: 0 } }, SITE_TAGLINE, " : actualités de l'Académie, galerie des œuvres et discussion entre étudiants."))),
       h("div", null,
-        h("p", { style: { margin: "0 0 4px" } }, h("a", { href: "#/charte" }, "Charte d'utilisation"), " · ", h("a", { href: "#/a-propos" }, "À propos")),
+        h("p", { style: { margin: "0 0 4px" } }, h("a", { href: "#/charte" }, "Charte d'utilisation"), " · ", h("a", { href: "#/anciens" }, "Anciens étudiants"), " · ", h("a", { href: "#/a-propos" }, "À propos")),
         h("p", { style: { margin: 0 } }, "© ", new Date().getFullYear(), " — les œuvres appartiennent à leurs auteurs."))));
 }
 
 // ---------- Galerie ----------
 function WorkCard({ work }) {
   return h("a", { href: routes.work(work.id), className: "work-card" },
-    h("img", { className: "work-card__img", src: safeUrl(work.image_url), alt: work.title, loading: "lazy" }),
+    h("img", { className: "work-card__img", src: safeUrl(work.thumb_url || work.image_url), alt: work.title, loading: "lazy" }),
     h("div", { className: "work-card__body" },
       h("span", { className: "tag" }, work.discipline, work.example && h("span", { className: "example-flag" }, "Exemple")),
       h("h3", { className: "work-card__title" }, work.title),
@@ -1191,10 +1264,14 @@ function matches(work, q) {
 }
 function HomePage({ discipline, store, auth, newCounts, news, departments }) {
   const [q, setQ] = useState("");
-  useEffect(() => setQ(""), [discipline]);
+  const [dq, setDq] = useState("");
+  useEffect(() => { setQ(""); setDq(""); }, [discipline]);
+  useEffect(() => { const t = setTimeout(() => setDq(q.trim()), 350); return () => clearTimeout(t); }, [q]);
   const disc = discipline ? DISC_BY_NAME[discipline] : null;
-  const list = store.items.filter((w) => (!discipline || w.discipline === discipline) && matches(w, q));
-  const countFor = (name) => store.items.filter((w) => w.discipline === name).length;
+  const wq = useWorkQuery(store, { discipline: discipline || null, q: dq.length >= 2 ? dq : null });
+  const list = wq.items;
+  const counts = useDisciplineCounts(store);
+  const countFor = (name) => (counts ? counts[name] || 0 : 0);
   const canPublish = auth.isApproved;
   return h("main", null,
     h("div", { className: "wrap" },
@@ -1229,21 +1306,23 @@ function HomePage({ discipline, store, auth, newCounts, news, departments }) {
           h("div", { className: "disc-grid disc-grid--5" },
             DISCIPLINES.filter((d) => d.section === sec).map((d) => h("a", { key: d.slug, href: routes.discipline(d.name), className: "disc-card" },
               h("span", { className: "disc-card__name" }, d.name),
-              h("span", { className: "disc-card__count" }, store.status === "loading" ? "…" : plural(countFor(d.name), "œuvre", "œuvres"),
+              h("span", { className: "disc-card__count" }, !counts ? "…" : plural(countFor(d.name), "œuvre", "œuvres"),
                 newCounts[d.name] ? h("span", { className: "disc-card__new" }, ` · ${newCounts[d.name]} nouvelle${newCounts[d.name] > 1 ? "s" : ""}`) : null))))))),
       h("div", { className: "section-head" },
         h("div", null,
           h("h2", { className: "section-title" }, disc ? `Œuvres — ${disc.name}` : "Dernières œuvres"),
-          store.status === "ready" && h("p", { className: "section-sub" }, plural(list.length, "œuvre", "œuvres"), q ? " trouvée" + (list.length > 1 ? "s" : "") : "")),
-        h("input", { type: "search", className: "search", placeholder: "Rechercher (titre, étudiant, technique…)", "aria-label": "Rechercher une œuvre", value: q, onChange: (e) => setQ(e.target.value) })),
-      store.status === "loading"
+          wq.status !== "loading" && h("p", { className: "section-sub" }, dq ? plural(list.length, "œuvre trouvée", "œuvres trouvées") + (wq.hasMore ? " (et plus)" : "")
+            : disc ? plural(countFor(disc.name), "œuvre", "œuvres") : (counts ? plural(DISCIPLINES.reduce((n, d) => n + countFor(d.name), 0), "œuvre", "œuvres") : ""))),
+        h("input", { type: "search", className: "search", placeholder: "Rechercher (titre, technique…)", "aria-label": "Rechercher une œuvre", value: q, onChange: (e) => setQ(e.target.value) })),
+      wq.error && h(Notice, { kind: "error" }, wq.error),
+      wq.status === "loading" && !list.length
         ? h("p", { className: "muted" }, "Chargement des œuvres…")
-        : h(Gallery, {
+        : h(React.Fragment, null, h(Gallery, {
             works: list,
             emptyTitle: q ? "Aucune œuvre ne correspond à cette recherche" : "Aucune œuvre pour l'instant",
             emptyText: q ? "" : h("span", null, canPublish ? "Soyez le premier à publier : " : "Les étudiants inscrits pourront bientôt y publier leurs œuvres. ",
               canPublish && h("a", { href: "#/publier", className: "link-btn" }, "publier une œuvre"))
-          })));
+          }), h(MoreButton, { q: wq }))));
 }
 
 // ---------- Actualités : communications officielles ----------
@@ -1414,30 +1493,34 @@ function ActuForm({ existing, news, auth, departments, title }) {
 
 // ---------- Nouveautés : les œuvres des 30 derniers jours ----------
 function NewsPage({ store }) {
-  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
-  const recent = store.items.filter((w) => w.created_at >= since);
+  const [since] = useState(() => new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString());
+  const wq = useWorkQuery(store, { since });
+  const recent = wq.items;
   return h(Page, { title: "Nouvelles œuvres" },
     h("p", { className: "muted", style: { marginTop: -8 } }, "Les œuvres des étudiants publiées ces 30 derniers jours, dans tous les départements. Les communications officielles sont dans Actualités."),
-    store.status === "loading"
+    wq.status === "loading" && !recent.length
       ? h("p", { className: "muted" }, "Chargement des œuvres…")
-      : h(Gallery, { works: recent, emptyTitle: "Rien de nouveau ces 30 derniers jours", emptyText: "" }));
+      : h(React.Fragment, null, h(Gallery, { works: recent, emptyTitle: "Rien de nouveau ces 30 derniers jours", emptyText: "" }), h(MoreButton, { q: wq })));
 }
 
 // ---------- Page d'une œuvre ----------
 async function removeWork(work) {
   const { error } = await sb.from("works").delete().eq("id", work.id);
   if (error) return error;
-  if (work.image_path) {
-    const { error: e2 } = await sb.storage.from(BUCKET).remove([work.image_path]);
+  const paths = [work.image_path, work.thumb_path].filter(Boolean);
+  if (paths.length) {
+    const { error: e2 } = await sb.storage.from(BUCKET).remove([...new Set(paths)]);
     if (e2) console.warn("Photo non effacée :", e2);
   }
   return null;
 }
 function WorkPage({ workId, store, auth }) {
-  const work = store.items.find((w) => String(w.id) === String(workId));
+  const ws = useWork(store, workId);
+  const work = ws.work;
+  useEffect(() => { if (work) document.title = `${work.title} — ${SITE_SHORT}`; }, [work && work.title]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  if (store.status === "loading") return h(Page, { back: "#/" }, h("p", { className: "muted" }, "Chargement…"));
+  if (ws.status === "loading") return h(Page, { back: "#/" }, h("p", { className: "muted" }, "Chargement…"));
   if (!work) return h(Page, { title: "Œuvre introuvable", back: "#/" }, h("p", null, "Cette œuvre n'existe pas ou a été retirée."));
   const mine = auth.user && work.user_id === auth.user.id;
   const canDelete = !work.example && (mine || canModerate(auth, work.author));
@@ -1455,6 +1538,7 @@ function WorkPage({ workId, store, auth }) {
     .filter(([, v]) => v);
   return h(Page, { back: routes.discipline(work.discipline) },
     work.example && h(Notice, { kind: "warn" }, "Œuvre d'exemple : elle sert seulement à montrer la mise en page."),
+    work.archived && h(Notice, null, "Œuvre archivée d'un ancien étudiant : seule une vignette reste sur le site. Voir la page ", h("a", { href: "#/anciens" }, "Anciens étudiants"), "."),
     error && h(Notice, { kind: "error" }, error),
     h("article", { className: "work" },
       h("div", { className: "work__frame" }, h("img", { className: "work__img", src: safeUrl(work.image_url), alt: work.title })),
@@ -1467,10 +1551,11 @@ function WorkPage({ workId, store, auth }) {
         h("dl", { className: "facts" }, facts.map(([k, v]) => h(React.Fragment, { key: k }, h("dt", null, k), h("dd", null, v)))),
         h("div", { className: "work__desc" }, splitParagraphs(work.description).map((p, i) => h("p", { key: i }, p))),
         (mine || canDelete) && h("div", { className: "btn-row", style: { marginTop: 18 } },
-          mine && h("a", { href: `#/oeuvre/${work.id}/modifier`, className: "btn btn--ghost btn--sm" }, "Modifier"),
+          mine && !work.archived && h("a", { href: `#/oeuvre/${work.id}/modifier`, className: "btn btn--ghost btn--sm" }, "Modifier"),
           canDelete && h("button", { className: "btn btn--danger btn--sm", onClick: del, disabled: busy }, busy ? "Suppression…" : (mine ? "Supprimer" : "Supprimer (responsable)"))),
         !work.example && h("div", { className: "report-slot" }, h(ReportButton, { auth, type: "work", id: work.id, authorId: work.user_id })))),
-    !work.example && h(Comments, { workId: work.id, auth }));
+    !work.example && !work.archived && !mine && work.author && work.author.role === "student" && h(ContactArtist, { work }),
+    !work.example && h(Comments, { workId: work.id, auth, archived: !!work.archived }));
 }
 // Bouton « Signaler » : un membre validé signale le contenu d'une autre personne
 function ReportButton({ auth, type, id, authorId }) {
@@ -1512,8 +1597,11 @@ function ReportButton({ auth, type, id, authorId }) {
       h("button", { type: "submit", className: "btn btn--danger btn--sm", disabled: busy || !reason }, busy ? "Envoi…" : "Envoyer le signalement"),
       h("button", { type: "button", className: "btn btn--ghost btn--sm", onClick: () => { setOpen(false); setError(""); } }, "Annuler")));
 }
-function Comments({ workId, auth }) {
+function Comments({ workId, auth, archived }) {
   const [list, setList] = useState(null);
+  const [vlist, setVlist] = useState([]);
+  const [vname, setVname] = useState("");
+  const [vsent, setVsent] = useState("");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -1521,9 +1609,22 @@ function Comments({ workId, auth }) {
     const { data, error: e } = await sb.from("work_comments").select("id, body, created_at, user_id, profiles(full_name, role, department)").eq("work_id", workId).order("created_at", { ascending: true });
     if (e) { setError(frError(e)); setList([]); return; }
     setList(data || []);
+    // Commentaires des visiteurs déjà validés (sql-ajout-visiteurs.sql)
+    const v = await sb.from("visitor_comments").select("id, name, body, created_at, status").eq("work_id", workId).eq("status", "approved").order("created_at", { ascending: true });
+    setVlist(v.error ? [] : (v.data || []));
   }, [workId]);
   useEffect(() => { if (SB_STATUS === "ready") load(); }, [load]);
   if (SB_STATUS !== "ready") return null;
+  const submitVisitor = async (e) => {
+    e.preventDefault();
+    if (vname.trim().length < 2) { setError("Indiquez votre nom."); return; }
+    if (text.trim().length < 2) return;
+    setBusy(true); setError("");
+    const { error: err } = await sb.rpc("submit_visitor_comment", { p_work: workId, p_name: vname.trim(), p_body: text.trim() });
+    setBusy(false);
+    if (err) { setError(isMissingFn(err) ? "Les commentaires des visiteurs ne sont pas encore ouverts." : frError(err)); return; }
+    setText(""); setVsent("Merci ! Votre commentaire apparaîtra après validation par le département.");
+  };
   const submit = async (e) => {
     e.preventDefault();
     const body = text.trim();
@@ -1543,18 +1644,28 @@ function Comments({ workId, auth }) {
     load();
   };
   return h("section", { className: "comments" },
-    h("h2", { className: "section-title", style: { fontSize: 22 } }, "Commentaires", list ? ` (${list.length})` : ""),
+    h("h2", { className: "section-title", style: { fontSize: 22 } }, "Commentaires", list ? ` (${list.length + vlist.length})` : ""),
     list === null && h("p", { className: "muted" }, "Chargement…"),
-    list && list.length === 0 && h("p", { className: "muted" }, "Pas encore de commentaire."),
+    list && list.length + vlist.length === 0 && h("p", { className: "muted" }, "Pas encore de commentaire."),
     list && list.map((c) => h("div", { key: c.id, className: "comment" },
       h("div", { className: "comment__meta" },
         h("strong", { style: { color: "var(--ink)" } }, c.profiles ? c.profiles.full_name : "Étudiant"), formatDateTime(c.created_at),
         auth.user && (c.user_id === auth.user.id || canModerate(auth, c.profiles)) && h("button", { className: "link-btn", onClick: () => del(c) }, "Supprimer")),
       h("div", { className: "comment__body" }, c.body),
       h("div", { className: "report-slot" }, h(ReportButton, { auth, type: "comment", id: c.id, authorId: c.user_id })))),
+    vlist.map((c) => h("div", { key: "v" + c.id, className: "comment comment--visitor" },
+      h("div", { className: "comment__meta" }, h("strong", { style: { color: "var(--ink)" } }, c.name), h("span", { className: "badge" }, "Visiteur"), formatDateTime(c.created_at)),
+      h("div", { className: "comment__body" }, c.body))),
     error && h("p", { className: "form-error" }, error),
     !auth.user
-      ? h("p", null, h("a", { href: "#/connexion", className: "link-btn", onClick: rememberReturn }, "Connectez-vous"), " pour commenter.")
+      ? (archived ? null : vsent ? h(Notice, { kind: "ok" }, vsent)
+        : h("form", { className: "form", onSubmit: submitVisitor, style: { maxWidth: "none" } },
+            h("p", { className: "muted", style: { margin: 0 } }, "Vous visitez le site sans compte : votre commentaire sera publié après validation. Étudiant de l'Académie ? ",
+              h("a", { href: "#/connexion", className: "link-btn", onClick: rememberReturn }, "Connectez-vous"), "."),
+            h(Field, { id: "v-name", label: "Votre nom", value: vname, onChange: (e) => setVname(e.target.value), maxLength: 60 }),
+            h("label", { htmlFor: "comment" }, "Votre commentaire"),
+            h("textarea", { id: "comment", rows: 3, maxLength: 1000, value: text, onChange: (e) => setText(e.target.value) }),
+            h("button", { type: "submit", className: "btn btn--sm", disabled: busy || !text.trim() }, busy ? "Envoi…" : "Envoyer le commentaire")))
       : !auth.isApproved
         ? h("p", { className: "muted" }, "Vous pourrez commenter dès que votre inscription sera validée.")
         : auth.needsPhoto
@@ -1571,7 +1682,8 @@ function roleLabel(p) {
   return "Étudiant";
 }
 function StudentPage({ userId, store, departments, auth }) {
-  const works = store.items.filter((w) => w.user_id === userId);
+  const sq = useWorkQuery(store, { userId, includeArchived: true }, 60);
+  const works = sq.items;
   const [profile, setProfile] = useState(works[0] ? works[0].author : null);
   const [msg, setMsg] = useState("");
   const load = useCallback(() => {
@@ -1607,6 +1719,196 @@ function StudentPage({ userId, store, departments, auth }) {
     msg && h("p", { className: "hint" }, msg),
     h("div", { className: "section-head" }, h("h2", { className: "section-title", style: { fontSize: 22 } }, plural(works.length, "œuvre publiée", "œuvres publiées"))),
     h(Gallery, { works, emptyTitle: "Aucune œuvre publiée", emptyText: "" }));
+}
+
+// ---------- Anciens étudiants : téléchargement (zip) et archivage ----------
+function loadJSZip() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+    sc.onload = () => (window.JSZip ? resolve(window.JSZip) : reject(new Error("zip")));
+    sc.onerror = () => reject(new Error("Le module zip n'a pas pu être chargé. Vérifiez la connexion à Internet."));
+    document.head.appendChild(sc);
+  });
+}
+function safeName(t) {
+  return String(t || "sans-titre").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 _.-]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || "sans-titre";
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.style.display = "none";
+  document.body.appendChild(a);
+  (window.__abaDownloads = window.__abaDownloads || []).push(name);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
+}
+// Fabrique un zip : un dossier par étudiant, les images et un fichier texte avec les informations
+// Zip des œuvres : un dossier par auteur, avec une fiche texte. Au-delà
+// d'environ 300 Mo, le zip est coupé en plusieurs parties téléchargées
+// l'une après l'autre (un navigateur ne tient pas des Go en mémoire).
+const ZIP_PART_BYTES = 300 * 1024 * 1024;
+async function zipWorks(works, zipName, title, onProgress) {
+  const JSZip = await loadJSZip();
+  const errors = [];
+  const byAuthor = {};
+  works.forEach((w) => { (byAuthor[w.user_id] = byAuthor[w.user_id] || []).push(w); });
+  let zip = new JSZip(), bytes = 0, part = 1, done = 0;
+  const parts = [];
+  const lines = {}; // dossier -> lignes de la fiche, pour la partie en cours
+  const flush = async (last) => {
+    Object.keys(lines).forEach((f) => zip.file(`${f}/informations.txt`, lines[f].join("\n")));
+    zip.file("LISEZ-MOI.txt", `${title}\n${SITE_NAME}\nTéléchargé le ${formatDate(new Date().toISOString())}${part > 1 || !last ? `\nPartie ${part}` : ""}\n\nLes œuvres appartiennent à leurs auteurs.\n` + (errors.length ? "\nProblèmes :\n" + errors.join("\n") + "\n" : ""));
+    const blob = await zip.generateAsync({ type: "blob" });
+    const name = last && part === 1 ? zipName : zipName.replace(/\.zip$/, `-partie-${part}.zip`);
+    downloadBlob(blob, name);
+    parts.push(name);
+    zip = new JSZip(); bytes = 0; part++;
+    Object.keys(lines).forEach((k) => delete lines[k]);
+  };
+  for (const uid of Object.keys(byAuthor)) {
+    const list = byAuthor[uid];
+    const folder = safeName(list[0].author.full_name) + "-" + String(uid).slice(0, 6);
+    for (const w of list) {
+      if (!lines[folder]) lines[folder] = [`${list[0].author.full_name}${list[0].author.promotion ? " (" + list[0].author.promotion + ")" : ""}`, ""];
+      const base = `${safeName(w.title)}-${w.id}`;
+      try {
+        const res = await fetch(w.image_url);
+        if (!res.ok) throw new Error(String(res.status));
+        const blob = await res.blob();
+        const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[blob.type] || (w.image_url.split("?")[0].split(".").pop() || "jpg").slice(0, 4);
+        zip.file(`${folder}/${base}.${ext}`, blob);
+        bytes += blob.size || 0;
+      } catch (e) {
+        errors.push(`${w.author.full_name} — « ${w.title} » : image non téléchargée`);
+      }
+      lines[folder].push(`« ${w.title} »${w.year ? ", " + w.year : ""}`, [w.discipline, w.technique, w.dimensions].filter(Boolean).join(" · "),
+        `Publiée le ${formatDate(w.created_at)}${w.archived ? " (vignette d'archive)" : ""}`, w.description || "", "");
+      done++;
+      if (onProgress) onProgress(done, works.length);
+      if (bytes >= ZIP_PART_BYTES && done < works.length) await flush(false);
+    }
+  }
+  await flush(true);
+  return errors;
+}
+// Remplace la grande image d'une œuvre par une vignette (admin général)
+async function archiveWorkImage(w, folder, rpcName, args) {
+  const res = await fetch(w.image_url);
+  if (!res.ok) throw new Error(`Image de « ${w.title} » introuvable.`);
+  const thumb = await makeThumb(await res.blob());
+  const path = `archives/${folder}/${w.id}-${Date.now()}.jpg`;
+  const up = await sb.storage.from(BUCKET).upload(path, thumb, { cacheControl: "31536000", contentType: "image/jpeg", upsert: false });
+  if (up.error) throw new Error(frError(up.error));
+  const url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  const r = await sb.rpc(rpcName, { ...args, p_work: w.id, p_thumb_url: url, p_thumb_path: path });
+  if (r.error) { await sb.storage.from(BUCKET).remove([path]); throw new Error(frError(r.error)); }
+  const old = [w.image_path, w.thumb_path].filter((x) => x && (!/^archives\//.test(x) || /^archives\/vignettes\//.test(x)));
+  if (old.length) await sb.storage.from(BUCKET).remove(old);
+}
+// Œuvres de l'année écoulée : publiées avant la rentrée, pas encore archivées
+function isPreviousYearWork(w, year) {
+  return !!year && !w.archived && new Date(w.created_at) < new Date(year.opened_at) && w.author && w.author.role === "student" && !w.author.alumni_batch;
+}
+// Bandeau de rentrée : confirmer sa promotion, télécharger ses œuvres de l'année écoulée
+function RenewalBanner({ auth, store }) {
+  const p = auth.profile;
+  const [promo, setPromo] = useState(p && p.promotion || "");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => { if (p && !promo) setPromo(p.promotion || ""); }, [p && p.promotion]);
+  const show = p && auth.user && p.role === "student" && !p.alumni && p.year;
+  const oq = useWorkQuery(store, show && p.year.status === "notice" ? { userId: auth.user.id, before: p.year.opened_at } : null, 500);
+  if (!show) return null;
+  const y = p.year;
+  const r = p.renewal;
+  const mineOld = oq.items.filter((w) => isPreviousYearWork(w, y));
+  if (!p.needsRenewal && !mineOld.length) return null;
+  const confirm = async (e) => {
+    e.preventDefault(); setError("");
+    if (!promo.trim()) { setError("Indiquez votre promotion, par exemple L2."); return; }
+    setBusy("confirm");
+    const { error: er } = await sb.rpc("confirm_renewal", { p_promotion: promo.trim() });
+    setBusy("");
+    if (er) { setError(frError(er)); return; }
+    auth.reloadProfile();
+  };
+  const download = async () => {
+    setBusy("Préparation…");
+    try {
+      const errs = await zipWorks(mineOld, `mes-oeuvres-${safeName(y.label)}.zip`, `Œuvres de ${p.full_name}, année précédant ${y.label}`, (d, n) => setBusy(`Préparation… ${d} / ${n}`));
+      setBusy(errs.length ? "Téléchargé, mais des images manquent : réessayez." : "Téléchargé.");
+    } catch (e2) { setBusy(e2.message || "Le téléchargement a échoué."); }
+  };
+  return h("div", { className: "status-banner status-banner--photo", role: "status" },
+    h("div", { className: "wrap" },
+      p.needsRenewal && (r && r.status === "pending"
+        ? h("p", { className: "renew-line" }, h("strong", null, `Réinscription ${y.label} envoyée (${r.promotion}).`), " Vous pourrez publier dès que votre chef de département l'aura validée.")
+        : h("form", { className: "renew-line renew-form", onSubmit: confirm },
+            h("span", null, h("strong", null, `Nouvelle année ${y.label} : `),
+              r && r.status === "refused" ? `votre réinscription (${r.promotion}) n'a pas été validée. Vérifiez votre promotion et confirmez à nouveau, ou contactez votre chef de département.` : "confirmez votre promotion pour continuer à publier."),
+            h("span", { className: "renew-form__row" },
+              h("label", { htmlFor: "renew-promo", className: "sr-only" }, "Promotion"),
+              h("input", { id: "renew-promo", value: promo, onChange: (e) => setPromo(e.target.value), maxLength: 80, placeholder: "ex. L2" }),
+              h("button", { className: "btn btn--sm", type: "submit", disabled: busy === "confirm" }, "Confirmer")),
+            error && h("span", { className: "suspension-reason" }, error))),
+      mineOld.length > 0 && h("p", { className: "renew-line" },
+        h("span", null, `Téléchargez vos œuvres de l'année passée avant le ${formatDate(y.deadline)} : ensuite, elles passeront en petites vignettes. `),
+        h("button", { className: "btn btn--ghost btn--sm", onClick: download, disabled: busy.startsWith("Préparation") }, `Télécharger (${mineOld.length})`),
+        busy && busy !== "confirm" && h("span", { className: "muted" }, " ", busy))));
+}
+function AlumniBanner({ auth, store }) {
+  const a = auth.profile && auth.profile.alumni;
+  const [busy, setBusy] = useState("");
+  const mq = useWorkQuery(store, a && a.status === "notice" && auth.user ? { userId: auth.user.id } : null, 500);
+  if (!a || a.status !== "notice" || !auth.user) return null;
+  const mine = mq.items;
+  const download = async () => {
+    setBusy("Préparation…");
+    try {
+      const errs = await zipWorks(mine, `mes-oeuvres-${safeName(auth.profile.full_name)}.zip`, `Œuvres de ${auth.profile.full_name}`, (d, n) => setBusy(`Préparation… ${d} / ${n}`));
+      setBusy(errs.length ? `Téléchargé, mais ${plural(errs.length, "image n'a", "images n'ont")} pas pu être ajoutée(s) : réessayez.` : "Téléchargé.");
+    } catch (e) { setBusy(e.message || "Le téléchargement a échoué."); }
+  };
+  return h("div", { className: "status-banner status-banner--photo", role: "status" },
+    h("div", { className: "wrap status-banner__inner" },
+      h("div", { className: "status-banner__text" },
+        h("strong", null, `Vous êtes maintenant ancien étudiant (${a.label}).`),
+        h("span", null, ` Téléchargez vos œuvres avant le ${formatDate(a.deadline)}. À partir de cette date, votre compte sera supprimé (profil, photo, commentaires et messages) ; seuls votre nom et une petite vignette de chaque œuvre resteront dans la page Anciens étudiants.`),
+        busy && h("span", { className: "suspension-reason", style: { fontWeight: 400 } }, busy)),
+      mine.length > 0 && h("button", { className: "btn btn--sm status-banner__cta", onClick: download, disabled: busy.startsWith("Préparation") }, `Télécharger mes œuvres (${mine.length})`)));
+}
+// Page publique « Anciens étudiants » : vignettes gardées après la
+// suppression des comptes (nom, titre, vignette)
+function AlumniPage({ departments }) {
+  const [data, setData] = useState(null);
+  useEffect(() => {
+    if (SB_STATUS !== "ready") { setData({ batches: [], works: [] }); return; }
+    (async () => {
+      const b = await sb.from("alumni_batches").select("*").eq("status", "archived").order("archived_at", { ascending: false });
+      const w = await sb.from("alumni_works").select("*").order("author_name", { ascending: true }).order("id", { ascending: true });
+      setData({ batches: b.error ? [] : (b.data || []), works: w.error ? [] : (w.data || []) });
+    })();
+  }, []);
+  const sections = data ? data.batches.map((b) => ({ ...b, works: data.works.filter((w) => w.batch_id === b.id) })).filter((b) => b.works.length) : [];
+  return h(Page, { title: "Anciens étudiants" },
+    h("p", { className: "muted" }, "Les œuvres des promotions passées, en petites vignettes. Les œuvres appartiennent à leurs auteurs."),
+    data === null ? h("p", { className: "muted" }, "Chargement…")
+      : sections.length === 0 ? h("div", { className: "empty" }, h("strong", null, "Aucune promotion archivée pour l'instant"), "Les œuvres des anciens étudiants apparaîtront ici.")
+      : sections.map((sec) => {
+          const authors = [];
+          sec.works.forEach((w) => { const k = w.author_name + "|" + (w.department || ""); let a = authors.find((x) => x.k === k); if (!a) authors.push(a = { k, name: w.author_name, department: w.department, list: [] }); a.list.push(w); });
+          return h("section", { key: sec.id, className: "alumni-batch" },
+            h("h2", { className: "section-title", style: { fontSize: 24 } }, sec.label),
+            sec.archived_at && h("p", { className: "muted", style: { marginTop: -6 } }, "Archivée le ", formatDate(sec.archived_at)),
+            authors.map((a) => h("div", { key: a.k, className: "alumni-person" },
+              h("div", { className: "alumni-person__name" }, a.name,
+                a.department ? h("span", { className: "muted" }, " · ", depName(departments, a.department)) : null),
+              h("div", { className: "alumni-thumbs" }, a.list.map((w) => h("figure", { key: w.id, className: "alumni-thumb" },
+                h("img", { src: safeUrl(w.thumb_url), alt: w.title, loading: "lazy" }),
+                h("figcaption", null, w.title, w.year ? ` (${w.year})` : "")))))));
+        }));
 }
 
 // ---------- Charte d'utilisation ----------
@@ -1671,11 +1973,9 @@ function SearchInner({ q, store, departments }) {
     }, 300);
     return () => clearTimeout(timer);
   }, [t]);
-  const words = normalize(t).split(/\s+/).filter(Boolean);
-  const works = t.length < 2 ? [] : store.items.filter((w) => {
-    const hay = normalize([w.title, w.author.full_name, w.technique, w.discipline, w.description].join(" "));
-    return words.every((x) => hay.includes(x));
-  });
+  const wq = useWorkQuery(store, t.length < 2 ? null : { q: t });
+  const byPeople = useWorkQuery(store, people && people.some((p) => p.role === "student") ? { userIds: people.filter((p) => p.role === "student").slice(0, 20).map((p) => p.id) } : null);
+  const works = t.length < 2 ? [] : wq.items.concat(byPeople.items.filter((w) => !wq.items.some((x) => x.id === w.id)));
   const students = (people || []).filter((p) => p.role === "student");
   const staff = (people || []).filter((p) => p.role !== "student");
   const personRow = (p) => h("a", { key: p.id, href: routes.student(p.id), className: "row topic" },
@@ -1690,8 +1990,9 @@ function SearchInner({ q, store, departments }) {
       ? h("p", { className: "muted" }, "Tapez au moins 2 lettres.")
       : h(React.Fragment, null,
           error && h(Notice, { kind: "error" }, error),
-          h("h2", { className: "section-title search-group" }, "Œuvres", h("span", { className: "muted" }, ` (${works.length})`)),
-          works.length ? h(Gallery, { works: works.slice(0, 24) }) : h("p", { className: "muted" }, "Aucune œuvre trouvée."),
+          h("h2", { className: "section-title search-group" }, "Œuvres", h("span", { className: "muted" }, ` (${works.length}${wq.hasMore || byPeople.hasMore ? " et plus" : ""})`)),
+          wq.status === "loading" && !works.length ? h("p", { className: "muted" }, "Recherche…")
+            : works.length ? h(React.Fragment, null, h(Gallery, { works }), h(MoreButton, { q: wq.hasMore ? wq : byPeople })) : h("p", { className: "muted" }, "Aucune œuvre trouvée."),
           SB_STATUS === "ready" && h(React.Fragment, null,
             h("h2", { className: "section-title search-group" }, "Étudiants", people ? h("span", { className: "muted" }, ` (${students.length})`) : null),
             people === null ? h("p", { className: "muted" }, "Recherche…")
@@ -1704,10 +2005,13 @@ function SearchInner({ q, store, departments }) {
 // ---------- Publier / modifier une œuvre ----------
 const EMPTY_WORK = { title: "", discipline: DISCIPLINES[0].name, technique: "", dimensions: "", year: String(new Date().getFullYear()), description: "", image_url: "", image_path: "" };
 function WorkEditor({ workId, store, auth }) {
-  const existing = workId ? store.items.find((w) => String(w.id) === String(workId)) : null;
+  const ws = useWork(store, workId || null);
+  const existing = workId && ws.work && !ws.work.archived ? ws.work : null;
   const title = workId ? "Modifier l'œuvre" : "Publier une œuvre";
   return h(ApprovedGate, { auth, title, back: workId ? routes.work(workId) : "#/", loginText: "Connectez-vous avec votre compte étudiant pour publier vos œuvres. Pas encore de compte ? Inscrivez-vous : un administrateur validera votre inscription." }, () => {
-    if (workId && store.status === "loading") return h(Page, { title, narrow: true }, h("p", { className: "muted" }, "Chargement…"));
+    if (workId && ws.status === "loading") return h(Page, { title, narrow: true }, h("p", { className: "muted" }, "Chargement…"));
+    if (!workId && auth.profile && auth.profile.alumni) return h(Page, { title, back: "#/", narrow: true }, h(Notice, { kind: "warn" }, "Vous êtes ancien étudiant : vous ne pouvez plus publier de nouvelle œuvre."));
+    if (!workId && auth.profile && auth.profile.needsRenewal) return h(Page, { title, back: "#/", narrow: true }, h(Notice, { kind: "warn" }, auth.profile.renewal && auth.profile.renewal.status === "pending" ? "Votre réinscription pour cette année attend la validation de votre chef de département : vous pourrez publier dès qu'elle sera validée." : "Nouvelle année : confirmez d'abord votre promotion dans le bandeau en haut de la page. Vous pourrez publier dès que votre chef de département l'aura validée."));
     if (workId && (!existing || existing.user_id !== auth.user.id)) {
       return h(Page, { title, back: "#/", narrow: true }, h(Notice, { kind: "warn" }, "Vous ne pouvez modifier que vos propres œuvres."));
     }
@@ -1746,9 +2050,22 @@ function WorkForm({ existing, store, auth, title }) {
     let image_url = form.image_url;
     let image_path = form.image_path || null;
     let uploadedPath = null;
+    let thumb_url = existing ? existing.thumb_url || null : null;
+    let thumb_path = existing ? existing.thumb_path || null : null;
+    let thumbUploaded = null;
     if (file) {
       const file2 = await shrinkImage(file, SHRINK_WORK);
       if (file2.size > MAX_UPLOAD) { setBusy(false); setError(TOO_BIG); return; }
+      // Petite vignette pour la galerie (si le navigateur sait la faire)
+      thumb_url = null; thumb_path = null;
+      if (canShrink()) {
+        try {
+          const tb = await makeThumb(file2);
+          const tp = `${uid}/thumb-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+          const tu = await sb.storage.from(BUCKET).upload(tp, tb, { cacheControl: "31536000", contentType: "image/jpeg", upsert: false });
+          if (!tu.error) { thumbUploaded = tp; thumb_path = tp; thumb_url = sb.storage.from(BUCKET).getPublicUrl(tp).data.publicUrl; }
+        } catch (e) { /* pas de vignette : la galerie montrera l'image */ }
+      }
       const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[file2.type] || "jpg";
       uploadedPath = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { error: upErr } = await sb.storage.from(BUCKET).upload(uploadedPath, file2, { cacheControl: "31536000", contentType: file2.type, upsert: false });
@@ -1764,20 +2081,23 @@ function WorkForm({ existing, store, auth, title }) {
       year,
       description: splitParagraphs(form.description).join("\n\n") || null,
       image_url,
-      image_path
+      image_path,
+      thumb_url,
+      thumb_path
     };
     const res = existing
       ? await sb.from("works").update(payload).eq("id", existing.id).select("id").single()
       : await sb.from("works").insert({ ...payload, user_id: uid }).select("id").single();
     if (res.error) {
-      if (uploadedPath) await sb.storage.from(BUCKET).remove([uploadedPath]);
+      if (uploadedPath) await sb.storage.from(BUCKET).remove([uploadedPath, thumbUploaded].filter(Boolean));
       setBusy(false);
       setError(frError(res.error));
       return;
     }
     // Nouvelle photo : on efface l'ancienne
-    if (existing && uploadedPath && existing.image_path && existing.image_path !== uploadedPath) {
-      await sb.storage.from(BUCKET).remove([existing.image_path]);
+    if (existing && uploadedPath) {
+      const old = [existing.image_path, existing.thumb_path].filter((x) => x && x !== uploadedPath && x !== thumbUploaded && !/^archives\//.test(x));
+      if (old.length) await sb.storage.from(BUCKET).remove(old);
     }
     await store.reload();
     setBusy(false);
@@ -2272,10 +2592,11 @@ function AccountPage({ auth, store, departments }) {
   const [form, setForm] = useState({ promotion: "" });
   const [msg, setMsg] = useState("");
   useEffect(() => { if (auth.profile) setForm({ promotion: auth.profile.promotion || "" }); }, [auth.profile]);
+  const myq = useWorkQuery(store, auth.user ? { userId: auth.user.id, includeArchived: true } : null, 60);
   if (SB_STATUS !== "ready") return h(Page, { title: "Mon compte", narrow: true }, h(AccountsOff, null));
   if (!auth.ready) return h(Page, { title: "Mon compte", narrow: true }, h("p", { className: "muted" }, "Chargement…"));
   if (!auth.user) return h(Page, { title: "Mon compte", narrow: true }, h(LoginNeeded, { text: "Vous n'êtes pas connecté." }));
-  const mine = store.items.filter((w) => w.user_id === auth.user.id);
+  const mine = myq.items;
   const save = async (e) => {
     e.preventDefault();
     const { error } = await sb.from("profiles").update({ promotion: form.promotion.trim() || null }).eq("id", auth.user.id);
@@ -2300,21 +2621,509 @@ function AccountPage({ auth, store, departments }) {
       mine.length === 0
         ? h("p", { className: "muted" }, "Vous n'avez encore rien publié.")
         : h("div", { className: "rows" }, mine.map((w) => h("div", { key: w.id, className: "row" },
-            h("img", { src: safeUrl(w.image_url), alt: "", className: "row__thumb" }),
+            h("img", { src: safeUrl(w.thumb_url || w.image_url), alt: "", className: "row__thumb", loading: "lazy" }),
             h("div", { className: "row__main" },
               h("a", { href: routes.work(w.id), className: "row__title" }, w.title),
-              h("div", { className: "row__sub" }, w.discipline, " · publiée le ", formatDate(w.created_at))),
-            h("a", { href: `#/oeuvre/${w.id}/modifier`, className: "btn btn--ghost btn--sm" }, "Modifier"))))),
+              h("div", { className: "row__sub" }, w.discipline, " · publiée le ", formatDate(w.created_at), w.archived ? " · en vignette (année passée)" : "")),
+            !w.archived && h("a", { href: `#/oeuvre/${w.id}/modifier`, className: "btn btn--ghost btn--sm" }, "Modifier"))))),
     h(ProfileCard, { auth }),
     h("div", { className: "panel" },
       h("h2", { className: "panel__title" }, "Mon profil"),
       h(NameChange, { auth, store }),
-      h("form", { className: "form", onSubmit: save, style: { maxWidth: "none", marginTop: 16 } },
-        h(Field, { id: "p-promo", label: "Promotion / filière", value: form.promotion, onChange: (e) => setForm({ ...form, promotion: e.target.value }), maxLength: 80 }),
-        h("button", { type: "submit", className: "btn btn--sm" }, "Enregistrer la promotion"),
-        msg && h("p", { className: "hint" }, msg))),
+      auth.profile && auth.profile.role === "student" && h(PromotionChange, { auth })),
     !auth.recovery && h(PasswordForm, { recovery: false, email: auth.user.email }),
     !auth.isAdmin && h(DeleteMyAccount, { auth }));
+}
+
+// Contacter un artiste : la demande va à son département, qui la transmet
+function ContactArtist({ work }) {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ name: "", contact: "", organisation: "", message: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+  if (SB_STATUS !== "ready") return null;
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const send = async (e) => {
+    e.preventDefault(); setError("");
+    if (f.name.trim().length < 2 || f.contact.trim().length < 5 || f.message.trim().length < 10) { setError("Indiquez votre nom, un e-mail ou un téléphone, et un message (10 caractères au moins)."); return; }
+    setBusy(true);
+    const { error: err } = await sb.rpc("submit_contact_request", { p_work: work.id, p_name: f.name.trim(), p_contact: f.contact.trim(), p_organisation: f.organisation.trim(), p_message: f.message.trim() });
+    setBusy(false);
+    if (err) { setError(isMissingFn(err) ? "Le contact des artistes n'est pas encore ouvert." : frError(err)); return; }
+    setSent(true);
+  };
+  return h("section", { className: "panel contact-artist" },
+    h("h2", { className: "panel__title" }, "Contacter l'artiste"),
+    sent ? h(Notice, { kind: "ok" }, `Merci ! Votre demande a été envoyée au département de ${work.author.full_name}, qui la transmettra à l'artiste.`)
+      : !open ? h(React.Fragment, null,
+          h("p", { className: "muted", style: { marginTop: 0 } }, "Une exposition, une commande, un recrutement ? Écrivez au département : il transmettra votre message à l'artiste."),
+          h("button", { className: "btn btn--ghost btn--sm", onClick: () => setOpen(true) }, "Écrire au département"))
+      : h("form", { className: "form", onSubmit: send, style: { maxWidth: "none" } },
+          h(Field, { id: "ct-name", label: "Votre nom *", value: f.name, onChange: set("name"), maxLength: 80 }),
+          h(Field, { id: "ct-contact", label: "Votre e-mail ou téléphone *", value: f.contact, onChange: set("contact"), maxLength: 120, hint: "Seuls le chef du département et l'administration de l'Académie le verront." }),
+          h(Field, { id: "ct-org", label: "Organisation (facultatif)", value: f.organisation, onChange: set("organisation"), maxLength: 120, placeholder: "galerie, entreprise, festival…" }),
+          h("label", { htmlFor: "ct-msg" }, "Votre message *"),
+          h("textarea", { id: "ct-msg", rows: 4, maxLength: 2000, value: f.message, onChange: set("message") }),
+          error && h("p", { className: "form-error", role: "alert" }, error),
+          h("div", { className: "btn-row" },
+            h("button", { type: "submit", className: "btn btn--sm", disabled: busy }, busy ? "Envoi…" : "Envoyer la demande"),
+            h("button", { type: "button", className: "btn btn--ghost btn--sm", onClick: () => setOpen(false) }, "Annuler"))));
+}
+// Onglet « Visiteurs » : commentaires à valider et demandes de contact
+function VisitorsTab({ auth, onChanged }) {
+  const [comments, setComments] = useState(null);
+  const [requests, setRequests] = useState(null);
+  const [error, setError] = useState("");
+  const load = useCallback(async () => {
+    const c = await sb.from("visitor_comments").select("*, works(title)").eq("status", "pending").order("created_at", { ascending: true });
+    if (c.error && isMissingFn(c.error)) { setComments("missing"); setRequests([]); return; }
+    setComments(c.error ? [] : (c.data || []));
+    const r = await sb.from("contact_requests").select("*").order("created_at", { ascending: false }).limit(200);
+    setRequests(r.error ? [] : (r.data || []));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  if (comments === "missing") return h(Notice, { kind: "warn" }, "Les visiteurs ne sont pas encore activés : lancez le script sql-ajout-visiteurs.sql dans Supabase (voir le guide).");
+  if (!comments || !requests) return h("p", { className: "muted" }, "Chargement…");
+  const moderate = async (c, ok) => {
+    const { error: e } = await sb.rpc("moderate_visitor_comment", { p_id: c.id, p_approve: ok });
+    if (e) { setError(frError(e)); return; }
+    load(); onChanged && onChanged();
+  };
+  const mark = async (r, st) => {
+    const { error: e } = await sb.rpc("handle_contact_request", { p_id: r.id, p_status: st });
+    if (e) { setError(frError(e)); return; }
+    load(); onChanged && onChanged();
+  };
+  const stLabel = { new: "Nouvelle", forwarded: "Transmise", closed: "Close" };
+  return h(React.Fragment, null,
+    error && h(Notice, { kind: "error" }, error),
+    h("h2", { className: "section-title search-group" }, "Commentaires à valider", h("span", { className: "muted" }, ` (${comments.length})`)),
+    comments.length === 0 ? h("p", { className: "muted" }, "Aucun commentaire de visiteur en attente.")
+      : h("div", { className: "rows" }, comments.map((c) => h("div", { key: c.id, className: "row report-row" },
+          h("div", { className: "row__main" },
+            h("div", { className: "row__title" }, c.name, " sur ", h("a", { href: routes.work(c.work_id) }, (c.works && c.works.title) || "une œuvre")),
+            h("div", { className: "row__sub" }, formatDateTime(c.created_at)),
+            h("p", { className: "report-quote" }, c.body)),
+          h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
+            h("button", { className: "btn btn--ok btn--sm", onClick: () => moderate(c, true) }, "Publier"),
+            h("button", { className: "btn btn--danger btn--sm", onClick: () => moderate(c, false) }, "Refuser")))))),
+    h("h2", { className: "section-title search-group" }, "Demandes de contact", h("span", { className: "muted" }, ` (${requests.filter((r) => r.status === "new").length} nouvelle(s))`)),
+    h("p", { className: "muted" }, "Transmettez chaque demande à l'étudiant concerné (en personne, par téléphone ou par e-mail), puis marquez-la comme transmise. Ne publiez pas ces coordonnées."),
+    requests.length === 0 ? h("p", { className: "muted" }, "Aucune demande de contact.")
+      : h("div", { className: "rows" }, requests.map((r) => h("div", { key: r.id, className: "row report-row" },
+          h("div", { className: "row__main" },
+            h("div", { className: "row__title" }, r.name, r.organisation ? ` (${r.organisation})` : "", h("span", { className: "badge " + (r.status === "new" ? "badge--pending" : "badge--approved") }, stLabel[r.status])),
+            h("div", { className: "row__sub" }, "Pour l'artiste de « ", r.work_id ? h("a", { href: routes.work(r.work_id) }, r.work_title || "l'œuvre") : (r.work_title || "une œuvre retirée"), " » · ", formatDateTime(r.created_at)),
+            h("div", { className: "row__sub" }, "Contact : ", h("strong", null, r.contact)),
+            h("p", { className: "report-quote" }, r.message)),
+          h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
+            r.status !== "forwarded" && h("button", { className: "btn btn--ok btn--sm", onClick: () => mark(r, "forwarded") }, "Marquer transmise"),
+            r.status !== "closed" && h("button", { className: "btn btn--ghost btn--sm", onClick: () => mark(r, "closed") }, "Classer")))))));
+}
+// Promotion : changement sur demande, comme le nom (sql-ajout-resultats.sql)
+function PromotionChange({ auth }) {
+  const uid = auth.user && auth.user.id;
+  const [req, setReq] = useState(undefined);
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const load = useCallback(async () => {
+    if (!uid) return;
+    const { data, error } = await sb.from("name_requests").select("*").eq("user_id", uid).maybeSingle();
+    setReq(error ? null : (data || null));
+  }, [uid]);
+  useEffect(() => { load(); }, [load]);
+  const current = (auth.profile && auth.profile.promotion) || "";
+  const pending = req && req.new_promotion;
+  const send = async (e) => {
+    e.preventDefault();
+    const v = value.trim().replace(/\s+/g, " ");
+    if (!v) { setMsg("Indiquez votre promotion, par exemple L2."); return; }
+    setBusy(true); setMsg("");
+    const { data, error } = await sb.rpc("request_promotion_change", { p_promotion: v });
+    if (error && isMissingFn(error)) { // script pas encore lancé : ancien fonctionnement
+      const r = await sb.from("profiles").update({ promotion: v }).eq("id", uid);
+      setBusy(false);
+      if (r.error) { setMsg(frError(r.error)); return; }
+      setEditing(false); auth.reloadProfile(); setMsg("Promotion enregistrée.");
+      return;
+    }
+    setBusy(false);
+    if (error) { setMsg(frError(error)); return; }
+    setEditing(false);
+    if (data === "change") { auth.reloadProfile(); setMsg("Promotion enregistrée."); }
+    else setMsg(data === "demande" ? "Demande envoyée. Votre promotion changera quand le chef de votre département ou l'admin général l'aura acceptée." : "");
+    load();
+  };
+  const cancel = async () => {
+    setBusy(true);
+    const { error } = await sb.rpc("request_promotion_change", { p_promotion: "" });
+    setBusy(false);
+    setMsg(error ? frError(error) : "Demande annulée.");
+    load();
+  };
+  return h("div", { className: "name-box", style: { marginTop: 16 } },
+    h("p", { className: "name-box__label" }, "Promotion / filière"),
+    h("p", { className: "name-box__value" }, current || "Non indiquée"),
+    pending && h(Notice, { kind: "warn" }, "Demande en attente : « ", h("strong", null, req.new_promotion), " ». ",
+      h("button", { type: "button", className: "link-btn", onClick: cancel, disabled: busy }, "Annuler la demande")),
+    !editing && req !== undefined && h("button", { type: "button", className: "btn btn--ghost btn--sm", onClick: () => { setEditing(true); setValue(current); setMsg(""); } },
+      pending ? "Changer ma demande" : "Signaler une promotion erronée"),
+    editing && h("form", { className: "form", onSubmit: send, style: { maxWidth: "none", marginTop: 8 } },
+      h(Field, { id: "p-newpromo", label: "Promotion demandée", value, onChange: (e) => setValue(e.target.value), maxLength: 80,
+        hint: "La promotion reste la même toute l'année. Si elle est fausse, le chef de votre département ou l'admin général doit accepter le changement." }),
+      h("div", { className: "btn-row" },
+        h("button", { type: "submit", className: "btn btn--sm", disabled: busy }, busy ? "Envoi…" : "Envoyer la demande"),
+        h("button", { type: "button", className: "btn btn--ghost btn--sm", onClick: () => setEditing(false) }, "Annuler"))),
+    msg && h("p", { className: "hint" }, msg));
+}
+
+// ---------- Résultats des étudiants ----------
+// Chaque étudiant ne voit que ses notes ; le chef de département (pour son
+// département) et l'admin général les publient et répondent aux recours.
+const APPEAL_DAYS = 15;
+const fmtScore = (n) => String(Number(n)).replace(".", ",");
+const parseScore = (t) => { const v = String(t || "").trim().replace(",", "."); return v === "" ? null : (/^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN); };
+function averageOf(rows) {
+  if (!rows.length) return null;
+  const withC = rows.every((r) => r.credits != null && Number(r.credits) > 0);
+  let num = 0, den = 0;
+  rows.forEach((r) => { const w = withC ? Number(r.credits) : 1; num += (Number(r.score) / Number(r.max_score)) * 20 * w; den += w; });
+  return den ? Math.round((num / den) * 100) / 100 : null;
+}
+function groupResults(rows) {
+  const out = [];
+  rows.forEach((r) => {
+    let g = out.find((x) => x.year === r.year_label && x.session === r.session);
+    if (!g) out.push(g = { year: r.year_label, session: r.session, rows: [] });
+    g.rows.push(r);
+  });
+  out.sort((a, b) => (a.year < b.year ? 1 : a.year > b.year ? -1 : a.session.localeCompare(b.session)));
+  out.forEach((g) => g.rows.sort((a, b) => a.course.localeCompare(b.course)));
+  return out;
+}
+function MyResultsPage({ auth }) {
+  const [rows, setRows] = useState(null);
+  const [appeals, setAppeals] = useState({});
+  const [open, setOpen] = useState(null);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  const uid = auth.user && auth.user.id;
+  const load = useCallback(async () => {
+    if (!uid) return;
+    const r = await sb.from("results").select("*").eq("user_id", uid).order("year_label", { ascending: false });
+    if (r.error) { setRows(isMissingFn(r.error) ? "missing" : []); return; }
+    setRows(r.data || []);
+    const a = await sb.from("result_appeals").select("*").eq("user_id", uid);
+    setAppeals(Object.fromEntries(((a.data) || []).map((x) => [x.result_id, x])));
+  }, [uid]);
+  useEffect(() => { load(); }, [load]);
+  if (SB_STATUS !== "ready") return h(Page, { title: "Mes résultats", narrow: true }, h(AccountsOff, null));
+  if (!auth.ready) return h(Page, { title: "Mes résultats", narrow: true }, h("p", { className: "muted" }, "Chargement…"));
+  if (!auth.user) return h(Page, { title: "Mes résultats", narrow: true }, h(LoginNeeded, { text: "Connectez-vous pour voir vos résultats. Personne d'autre que vous ne peut les voir." }));
+  const send = async (r) => {
+    setError(""); setMsg("");
+    if (text.trim().length < 10) { setError("Expliquez votre recours en quelques mots (10 caractères au moins)."); return; }
+    setBusy(true);
+    const { error: e } = await sb.rpc("submit_result_appeal", { p_result: r.id, p_message: text.trim() });
+    setBusy(false);
+    if (e) { setError(frError(e)); return; }
+    setOpen(null); setText("");
+    setMsg(`Recours envoyé pour « ${r.course} ». Le chef de votre département ou l'admin général vous répondra ici.`);
+    load();
+  };
+  const groups = Array.isArray(rows) ? groupResults(rows) : [];
+  return h(Page, { title: "Mes résultats", narrow: true },
+    h("p", { className: "muted", style: { marginTop: -8 } }, `Vous seul voyez vos notes. Si une note vous semble fausse, vous pouvez faire un recours dans les ${APPEAL_DAYS} jours après sa publication.`),
+    error && h(Notice, { kind: "error" }, error),
+    msg && h(Notice, { kind: "ok" }, msg),
+    rows === null ? h("p", { className: "muted" }, "Chargement…")
+      : rows === "missing" ? h(Notice, { kind: "warn" }, "Les résultats ne sont pas encore disponibles sur le site.")
+      : groups.length === 0 ? h("div", { className: "empty" }, h("strong", null, "Aucun résultat publié pour l'instant"), "Vos notes apparaîtront ici dès leur publication.")
+      : groups.map((g) => {
+          const avg = averageOf(g.rows);
+          return h("section", { key: g.year + g.session, className: "panel results-group" },
+            h("h2", { className: "panel__title" }, `${g.year} · ${g.session}`),
+            h("div", { className: "results-list" }, g.rows.map((r) => {
+              const ap = appeals[r.id];
+              const canAppeal = !ap && new Date(r.published_at).getTime() > Date.now() - APPEAL_DAYS * 864e5;
+              return h("div", { key: r.id, className: "result-row" },
+                h("div", { className: "result-row__main" },
+                  h("span", { className: "result-row__course" }, r.course),
+                  h("span", { className: "result-row__score" }, `${fmtScore(r.score)} / ${fmtScore(r.max_score)}`),
+                  r.credits != null && h("span", { className: "muted result-row__credits" }, `${fmtScore(r.credits)} crédit${Number(r.credits) > 1 ? "s" : ""}`)),
+                ap ? h("p", { className: "result-appeal result-appeal--" + ap.status },
+                    ap.status === "open" ? `Recours en cours depuis le ${formatDate(ap.created_at)}.`
+                      : ap.status === "accepted" ? `Recours accepté${ap.new_score != null && Number(ap.new_score) !== Number(ap.old_score) ? ` : note corrigée de ${fmtScore(ap.old_score)} à ${fmtScore(ap.new_score)}` : ""}. Réponse : ${ap.answer}`
+                      : `Recours rejeté. Réponse : ${ap.answer}`)
+                  : open === r.id ? h("div", { className: "result-appeal-form" },
+                      h("label", { htmlFor: "ra-" + r.id }, "Pourquoi cette note vous semble-t-elle fausse ?"),
+                      h("textarea", { id: "ra-" + r.id, rows: 3, maxLength: 1000, value: text, onChange: (e) => setText(e.target.value) }),
+                      h("div", { className: "btn-row" },
+                        h("button", { className: "btn btn--sm", disabled: busy, onClick: () => send(r) }, busy ? "Envoi…" : "Envoyer le recours"),
+                        h("button", { className: "btn btn--ghost btn--sm", onClick: () => setOpen(null) }, "Annuler")))
+                  : canAppeal && h("button", { className: "link-btn result-row__appeal", onClick: () => { setOpen(r.id); setText(""); setError(""); } }, "Faire un recours"));
+            })),
+            avg != null && h("p", { className: "results-avg" }, "Moyenne : ", h("strong", null, `${fmtScore(avg)} / 20`), g.rows.every((r) => r.credits != null && Number(r.credits) > 0) ? " (pondérée par les crédits)" : ""));
+        }));
+}
+async function loadOpenResultAppeals(me) {
+  const a = await sb.from("result_appeals").select("*").eq("status", "open").order("created_at", { ascending: true });
+  if (a.error) return isMissingFn(a.error) ? "missing" : [];
+  const list = a.data || [];
+  if (list.length) {
+    const r = await sb.from("results").select("*").in("id", list.map((x) => x.result_id));
+    const byId = Object.fromEntries((r.data || []).map((x) => [x.id, x]));
+    list.forEach((x) => { x.result = byId[x.result_id] || null; });
+  }
+  return list.filter((x) => x.result && x.user_id !== me);
+}
+// Onglet « Contestations » : recours sur les résultats et contestations de suspension
+function ContestationsTab({ auth, resultAppeals, appeals, members, departments, onChanged }) {
+  const nRes = Array.isArray(resultAppeals) ? resultAppeals.length : 0;
+  const nSus = Array.isArray(appeals) ? appeals.filter((a) => a.status === "open").length : 0;
+  const [picked, setView] = useState(null);
+  const view = picked || (nSus && !nRes && auth.isAdmin ? "suspensions" : "resultats");
+  return h(React.Fragment, null,
+    h("div", { className: "btn-row", style: { marginBottom: 14 } },
+      h("button", { className: "btn btn--sm" + (view === "resultats" ? "" : " btn--ghost"), onClick: () => setView("resultats") }, `Recours sur les résultats${nRes ? ` (${nRes})` : ""}`),
+      auth.isAdmin && h("button", { className: "btn btn--sm" + (view === "suspensions" ? "" : " btn--ghost"), onClick: () => setView("suspensions") }, `Contestations de suspension${nSus ? ` (${nSus})` : ""}`)),
+    view === "suspensions" && auth.isAdmin
+      ? h(AppealsTab, { list: appeals, members, departments, onChanged })
+      : resultAppeals === "missing" ? h(Notice, { kind: "warn" }, "Les résultats ne sont pas encore activés : lancez le script sql-ajout-resultats.sql dans Supabase (voir le guide).")
+      : h(ResultAppeals, { appeals: resultAppeals, members, onChanged }));
+}
+function ResultsAdminPage({ auth, departments }) {
+  const [tab, setTab] = useState("publier");
+  const [members, setMembers] = useState(null);
+  const [appeals, setAppeals] = useState(null);
+  const [error, setError] = useState("");
+  const loadMembers = useCallback(async () => {
+    const { data, error: e } = await sb.rpc("admin_list_members");
+    setMembers(e ? [] : (data || []).filter((m) => m.role === "student" && m.status !== "pending"));
+  }, []);
+  const loadAppeals = useCallback(async () => { setAppeals(await loadOpenResultAppeals(auth.user && auth.user.id)); }, [auth.user && auth.user.id]);
+  useEffect(() => { if (auth.isManager) { loadMembers(); loadAppeals(); } }, [auth.isManager, loadMembers, loadAppeals]);
+  if (!auth.isManager) return h(Page, { title: "Résultats des étudiants" }, h(Notice, { kind: "warn" }, "Réservé aux responsables."));
+  const nOpen = Array.isArray(appeals) ? appeals.length : 0;
+  return h(Page, { title: "Résultats des étudiants" },
+    h("p", { className: "muted", style: { marginTop: -8 } }, auth.isAdmin ? "Vous publiez les notes de tous les étudiants." : "Vous publiez les notes des étudiants de votre département. Chaque étudiant ne voit que les siennes."),
+    appeals === "missing" && h(Notice, { kind: "warn" }, "Les résultats ne sont pas encore activés : lancez le script sql-ajout-resultats.sql dans Supabase (voir le guide)."),
+    error && h(Notice, { kind: "error" }, error),
+    nOpen > 0 && h(Notice, { kind: "warn" }, `${plural(nOpen, "recours attend", "recours attendent")} une réponse : `, h("a", { href: "#/admin/contestations" }, "voir les contestations"), "."),
+    h("div", { className: "tabs", role: "tablist" }, [["publier", "Publier des notes"], ["liste", "Notes publiées"]].map(([k, l]) =>
+      h("button", { key: k, className: "tabs__btn" + (tab === k ? " active" : ""), role: "tab", "aria-selected": tab === k, onClick: () => setTab(k) }, l))),
+    tab === "publier" ? h(ResultsPublish, { auth, members, departments })
+      : h(ResultsList, { auth, members, departments }));
+}
+function useCurrentYearLabel() {
+  const [label, setLabel] = useState(() => { const d = new Date(); const y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-${y + 1}`; });
+  useEffect(() => {
+    if (SB_STATUS !== "ready") return;
+    sb.from("academic_years").select("label").order("opened_at", { ascending: false }).limit(1).then((r) => { if (!r.error && r.data && r.data[0]) setLabel(r.data[0].label); });
+  }, []);
+  return label;
+}
+function ResultsPublish({ auth, members, departments }) {
+  const yearDefault = useCurrentYearLabel();
+  const [year, setYear] = useState("");
+  const [session, setSession] = useState("Première session");
+  const [dep, setDep] = useState(auth.isAdmin ? "" : (auth.profile && auth.profile.department) || "");
+  const [promo, setPromo] = useState("");
+  const [course, setCourse] = useState("");
+  const [max, setMax] = useState("20");
+  const [credits, setCredits] = useState("");
+  const [scores, setScores] = useState({});
+  const [csv, setCsv] = useState("");
+  const [mode, setMode] = useState("cours");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  const yr = (year || yearDefault).trim();
+  if (!members) return h("p", { className: "muted" }, "Chargement…");
+  const norm = (t) => normalize(t || "").replace(/\s+/g, "");
+  const list = members.filter((m) => (!dep || m.department === dep) && (!promo.trim() || norm(m.promotion) === norm(promo))).sort((a, b) => a.full_name.localeCompare(b.full_name));
+  const publish = async (rows) => {
+    setBusy(true); setError(""); setMsg("");
+    let ok = 0; const dup = [];
+    for (let i = 0; i < rows.length; i += 200) {
+      const chunk = rows.slice(i, i + 200);
+      const r = await sb.from("results").insert(chunk);
+      if (!r.error) { ok += chunk.length; continue; }
+      if (!/duplicate|unique/i.test(r.error.message || "")) { setBusy(false); setError(`${frError(r.error)} ${ok} note(s) publiée(s) avant l'erreur.`); return false; }
+      for (const row of chunk) { const one = await sb.from("results").insert(row); if (one.error) dup.push(row); else ok++; }
+    }
+    setBusy(false);
+    const name = (id) => (members.find((m) => m.id === id) || {}).full_name || "?";
+    setMsg(`${plural(ok, "note publiée", "notes publiées")}.` + (dup.length ? ` Déjà publiées, donc ignorées : ${dup.slice(0, 8).map((d) => `${name(d.user_id)} (${d.course})`).join(", ")}${dup.length > 8 ? "…" : ""}. Corrigez-les dans « Notes publiées ».` : ""));
+    return true;
+  };
+  const sendCourse = async () => {
+    const mx = parseScore(max), cr = credits.trim() ? parseScore(credits) : null;
+    if (yr.length < 4 || !session.trim() || !course.trim()) { setError("Indiquez l'année, la session et le cours."); return; }
+    if (!mx || isNaN(mx)) { setError("La note maximale doit être un nombre, par exemple 20."); return; }
+    if (cr !== null && isNaN(cr)) { setError("Les crédits doivent être un nombre."); return; }
+    const rows = [], bad = [];
+    list.forEach((m) => { const v = parseScore(scores[m.id]); if (v === null) return; if (isNaN(v) || v > mx) bad.push(m.full_name); else rows.push({ user_id: m.id, year_label: yr, session: session.trim(), course: course.trim(), score: v, max_score: mx, credits: cr }); });
+    if (bad.length) { setError(`Note invalide pour : ${bad.join(", ")} (entre 0 et ${fmtScore(mx)}).`); return; }
+    if (!rows.length) { setError("Aucune note saisie."); return; }
+    if (!window.confirm(`Publier ${plural(rows.length, "note", "notes")} en « ${course.trim()} » (${yr}, ${session.trim()}) ?\n\nChaque étudiant verra aussitôt sa note dans « Mes résultats ».`)) return;
+    if (await publish(rows)) setScores({});
+  };
+  const parsed = (() => {
+    const rows = [], errs = [];
+    const byEmail = Object.fromEntries(members.map((m) => [String(m.email || "").toLowerCase(), m]));
+    csv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).forEach((l, i) => {
+      const c = l.split(/[;\t]/).map((x) => x.trim());
+      if (i === 0 && /mail/i.test(c[0])) return; // ligne de titres
+      const m = byEmail[(c[0] || "").toLowerCase()];
+      const sc = parseScore(c[2]), mx = c[3] ? parseScore(c[3]) : 20, cr = c[4] ? parseScore(c[4]) : null;
+      if (!m) errs.push(`ligne ${i + 1} : adresse inconnue ou hors de votre département`);
+      else if (!c[1]) errs.push(`ligne ${i + 1} : cours manquant`);
+      else if (sc === null || isNaN(sc) || isNaN(mx) || !mx || sc > mx || (cr !== null && isNaN(cr))) errs.push(`ligne ${i + 1} : note invalide`);
+      else rows.push({ user_id: m.id, year_label: yr, session: session.trim(), course: c[1], score: sc, max_score: mx, credits: cr });
+    });
+    return { rows, errs };
+  })();
+  const sendCsv = async () => {
+    if (yr.length < 4 || !session.trim()) { setError("Indiquez l'année et la session."); return; }
+    if (parsed.errs.length) { setError(`Corrigez d'abord : ${parsed.errs.slice(0, 5).join(" ; ")}${parsed.errs.length > 5 ? "…" : ""}`); return; }
+    if (!parsed.rows.length) { setError("Collez au moins une ligne."); return; }
+    if (!window.confirm(`Publier ${plural(parsed.rows.length, "note", "notes")} (${yr}, ${session.trim()}) ?\n\nChaque étudiant verra aussitôt ses notes dans « Mes résultats ».`)) return;
+    if (await publish(parsed.rows)) setCsv("");
+  };
+  return h("div", { className: "panel" },
+    error && h(Notice, { kind: "error" }, error),
+    msg && h(Notice, { kind: "ok" }, msg),
+    h("div", { className: "alumni-form" },
+      h(Field, { id: "rs-year", label: "Année académique", value: year || yearDefault, onChange: (e) => setYear(e.target.value), maxLength: 40 }),
+      h(Field, { id: "rs-session", label: "Session", value: session, onChange: (e) => setSession(e.target.value), maxLength: 60, placeholder: "ex. Première session" })),
+    h("div", { className: "btn-row", style: { margin: "12px 0" } },
+      h("button", { className: "btn btn--sm" + (mode === "cours" ? "" : " btn--ghost"), onClick: () => setMode("cours") }, "Un cours, toute une promotion"),
+      h("button", { className: "btn btn--sm" + (mode === "csv" ? "" : " btn--ghost"), onClick: () => setMode("csv") }, "Coller un tableau")),
+    mode === "cours" ? h(React.Fragment, null,
+      h("div", { className: "alumni-form" },
+        auth.isAdmin && h(React.Fragment, null, h("label", { htmlFor: "rs-dep" }, "Département"),
+          h("select", { id: "rs-dep", value: dep, onChange: (e) => setDep(e.target.value) }, h("option", { value: "" }, "Tous les départements"), (departments || []).map((d) => h("option", { key: d.id, value: d.id }, d.name)))),
+        h(Field, { id: "rs-promo", label: "Promotion", value: promo, onChange: (e) => setPromo(e.target.value), maxLength: 40, placeholder: "ex. L2 (vide = toutes)" }),
+        h(Field, { id: "rs-course", label: "Cours", value: course, onChange: (e) => setCourse(e.target.value), maxLength: 120, placeholder: "ex. Histoire de l'art" }),
+        h(Field, { id: "rs-max", label: "Note sur", value: max, onChange: (e) => setMax(e.target.value), maxLength: 6, inputMode: "decimal" }),
+        h(Field, { id: "rs-credits", label: "Crédits (facultatif)", value: credits, onChange: (e) => setCredits(e.target.value), maxLength: 5, inputMode: "decimal" })),
+      h("p", { className: "hint" }, `${plural(list.length, "étudiant", "étudiants")}. Laissez vide pour ne rien publier à quelqu'un.`),
+      h("div", { className: "score-list" }, list.map((m) => h("label", { key: m.id, className: "score-row" },
+        h("span", null, m.full_name, h("span", { className: "muted" }, m.promotion ? ` · ${m.promotion}` : "")),
+        h("input", { inputMode: "decimal", maxLength: 6, value: scores[m.id] || "", "aria-label": `Note de ${m.full_name}`, onChange: (e) => setScores({ ...scores, [m.id]: e.target.value }) })))),
+      h("button", { className: "btn btn--sm", disabled: busy, onClick: sendCourse, style: { marginTop: 10 } }, busy ? "Publication…" : "Publier les notes"))
+    : h(React.Fragment, null,
+      h("label", { htmlFor: "rs-csv" }, "Collez une ligne par note : e-mail ; cours ; note ; note sur (facultatif, 20) ; crédits (facultatif)"),
+      h("textarea", { id: "rs-csv", rows: 8, value: csv, onChange: (e) => setCsv(e.target.value), placeholder: "marie@exemple.cd;Histoire de l'art;14;20;4" }),
+      h("p", { className: "hint" }, csv.trim() ? `${plural(parsed.rows.length, "note prête", "notes prêtes")}${parsed.errs.length ? `, ${plural(parsed.errs.length, "ligne à corriger", "lignes à corriger")}` : ""}.` : "Copiez les colonnes depuis Excel ou Google Sheets (séparées par ; ou par tabulation)."),
+      h("button", { className: "btn btn--sm", disabled: busy, onClick: sendCsv }, busy ? "Publication…" : "Publier ces notes")));
+}
+function ResultAppeals({ appeals, members, onChanged }) {
+  const [form, setForm] = useState({});
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState("");
+  if (appeals === "missing") return null;
+  if (!appeals) return h("p", { className: "muted" }, "Chargement…");
+  if (!appeals.length) return h("div", { className: "empty" }, h("strong", null, "Aucun recours en attente"), "Les recours des étudiants apparaîtront ici.");
+  const name = (id) => ((members || []).find((m) => m.id === id) || {}).full_name || "Étudiant";
+  const decide = async (a, accept) => {
+    const f = form[a.id] || {};
+    const answer = (f.answer || "").trim();
+    if (answer.length < 2) { setError("Écrivez une réponse pour l'étudiant."); return; }
+    let ns = null;
+    if (accept) { ns = parseScore(f.score === undefined ? String(a.result.score) : f.score); if (ns === null || isNaN(ns) || ns > Number(a.result.max_score)) { setError(`La nouvelle note doit être entre 0 et ${fmtScore(a.result.max_score)}.`); return; } }
+    setError(""); setBusy(a.id);
+    const { error: e } = await sb.rpc("resolve_result_appeal", { p_appeal: a.id, p_accept: accept, p_answer: answer, p_new_score: ns });
+    setBusy(null);
+    if (e) { setError(frError(e)); return; }
+    onChanged();
+  };
+  return h(React.Fragment, null,
+    error && h(Notice, { kind: "error" }, error),
+    h("div", { className: "rows" }, appeals.map((a) => {
+      const f = form[a.id] || {};
+      const set = (k) => (e) => setForm({ ...form, [a.id]: { ...f, [k]: e.target.value } });
+      return h("div", { key: a.id, className: "row report-row" },
+        h("div", { className: "row__main" },
+          h("div", { className: "row__title" }, name(a.user_id), " · ", a.result.course, " · ", `${fmtScore(a.result.score)} / ${fmtScore(a.result.max_score)}`),
+          h("div", { className: "row__sub" }, `${a.result.year_label}, ${a.result.session} · recours du ${formatDate(a.created_at)}`),
+          h("p", { className: "report-quote" }, a.message),
+          h("div", { className: "appeal-answer" },
+            h("label", { htmlFor: "rap-s-" + a.id }, "Note après recours"),
+            h("input", { id: "rap-s-" + a.id, inputMode: "decimal", maxLength: 6, value: f.score === undefined ? fmtScore(a.result.score) : f.score, onChange: set("score"), style: { width: "6em" } }),
+            h("label", { htmlFor: "rap-a-" + a.id }, "Réponse à l'étudiant"),
+            h("textarea", { id: "rap-a-" + a.id, rows: 2, maxLength: 1000, value: f.answer || "", onChange: set("answer") }))),
+        h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
+          h("button", { className: "btn btn--ok btn--sm", disabled: busy === a.id, onClick: () => decide(a, true) }, "Accepter"),
+          h("button", { className: "btn btn--danger btn--sm", disabled: busy === a.id, onClick: () => decide(a, false) }, "Rejeter"))));
+    })));
+}
+function ResultsList({ auth, members, departments }) {
+  const yearDefault = useCurrentYearLabel();
+  const [year, setYear] = useState("");
+  const [session, setSession] = useState("");
+  const [course, setCourse] = useState("");
+  const [rows, setRows] = useState(null);
+  const [edit, setEdit] = useState({});
+  const [msg, setMsg] = useState("");
+  const yr = (year || yearDefault).trim();
+  const search = async () => {
+    setMsg("");
+    let q = sb.from("results").select("*").eq("year_label", yr);
+    if (session.trim()) q = q.eq("session", session.trim());
+    if (course.trim()) q = q.ilike("course", `%${course.trim()}%`);
+    const r = await q.order("course", { ascending: true }).range(0, 1999);
+    setRows(r.error ? [] : (r.data || []));
+    if (r.error) setMsg(frError(r.error));
+  };
+  const name = (id) => ((members || []).find((m) => m.id === id) || {}).full_name || "Étudiant";
+  const save = async (r) => {
+    const v = parseScore(edit[r.id]);
+    if (v === null || isNaN(v) || v > Number(r.max_score)) { setMsg(`Note invalide (entre 0 et ${fmtScore(r.max_score)}).`); return; }
+    const { error } = await sb.from("results").update({ score: v }).eq("id", r.id);
+    if (error) { setMsg(frError(error)); return; }
+    setMsg(`Note de ${name(r.user_id)} en « ${r.course} » corrigée.`);
+    setEdit({ ...edit, [r.id]: undefined });
+    search();
+  };
+  const remove = async (r) => {
+    if (!window.confirm(`Retirer la note de ${name(r.user_id)} en « ${r.course} » ?`)) return;
+    const { error } = await sb.from("results").delete().eq("id", r.id);
+    if (error) { setMsg(frError(error)); return; }
+    search();
+  };
+  const exportCsv = () => {
+    const esc = (t) => `"${String(t == null ? "" : t).replace(/"/g, '""')}"`;
+    const lines = [["Étudiant", "E-mail", "Promotion", "Année", "Session", "Cours", "Note", "Sur", "Crédits"].map(esc).join(";")];
+    rows.forEach((r) => { const m = (members || []).find((x) => x.id === r.user_id) || {}; lines.push([m.full_name, m.email, m.promotion, r.year_label, r.session, r.course, fmtScore(r.score), fmtScore(r.max_score), r.credits == null ? "" : fmtScore(r.credits)].map(esc).join(";")); });
+    downloadBlob(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }), `resultats-${safeName(yr)}${session.trim() ? "-" + safeName(session.trim()) : ""}.csv`);
+  };
+  return h("div", { className: "panel" },
+    h("div", { className: "alumni-form" },
+      h(Field, { id: "rl-year", label: "Année académique", value: year || yearDefault, onChange: (e) => setYear(e.target.value), maxLength: 40 }),
+      h(Field, { id: "rl-session", label: "Session (vide = toutes)", value: session, onChange: (e) => setSession(e.target.value), maxLength: 60 }),
+      h(Field, { id: "rl-course", label: "Cours (vide = tous)", value: course, onChange: (e) => setCourse(e.target.value), maxLength: 120 })),
+    h("div", { className: "btn-row", style: { marginTop: 10 } },
+      h("button", { className: "btn btn--sm", onClick: search }, "Afficher"),
+      rows && rows.length > 0 && h("button", { className: "btn btn--ghost btn--sm", onClick: exportCsv }, "Exporter (tableur)")),
+    msg && h("p", { className: "hint" }, msg),
+    rows && (rows.length === 0 ? h("p", { className: "muted" }, "Aucune note trouvée.")
+      : h("div", { className: "rows", style: { marginTop: 12 } }, rows.map((r) => h("div", { key: r.id, className: "row" },
+          h("div", { className: "row__main" },
+            h("div", { className: "row__title" }, name(r.user_id), " · ", r.course),
+            h("div", { className: "row__sub" }, `${r.session} · `, edit[r.id] !== undefined
+              ? h("span", null, h("input", { inputMode: "decimal", maxLength: 6, value: edit[r.id], "aria-label": "Nouvelle note", onChange: (e) => setEdit({ ...edit, [r.id]: e.target.value }), style: { width: "5em" } }), ` / ${fmtScore(r.max_score)} `,
+                  h("button", { className: "link-btn", onClick: () => save(r) }, "Enregistrer"))
+              : `${fmtScore(r.score)} / ${fmtScore(r.max_score)}`, r.updated_at && r.updated_at > r.published_at ? ` · modifiée le ${formatDate(r.updated_at)}` : "")),
+          h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
+            edit[r.id] === undefined && h("button", { className: "btn btn--ghost btn--sm", onClick: () => setEdit({ ...edit, [r.id]: fmtScore(r.score) }) }, "Corriger"),
+            h("button", { className: "btn btn--danger btn--sm", onClick: () => remove(r) }, "Retirer"))))))));
 }
 
 // ---------- Espace admin / gestion du département ----------
@@ -2411,7 +3220,7 @@ function NameRequestsTab({ auth, list, members, departments, onChanged }) {
   if (!list) return h("p", { className: "muted" }, "Chargement…");
   const decide = async (r, approve) => {
     const m = (members || []).find((x) => x.id === r.user_id) || {};
-    if (approve && !window.confirm(`Accepter que « ${m.full_name || "ce compte"} » s'appelle désormais « ${r.new_name} » ? Ses œuvres et messages porteront ce nouveau nom.`)) return;
+    if (approve && !window.confirm(r.new_name ? `Accepter que « ${m.full_name || "ce compte"} » s'appelle désormais « ${r.new_name} »${r.new_promotion ? ` (promotion ${r.new_promotion})` : ""} ? Ses œuvres et messages porteront ce nouveau nom.` : `Accepter que la promotion de « ${m.full_name || "ce compte"} » devienne « ${r.new_promotion} » ?`)) return;
     setBusy(r.user_id);
     const { error: e } = await sb.rpc("resolve_name_request", { target: r.user_id, approve });
     setBusy(null);
@@ -2419,23 +3228,345 @@ function NameRequestsTab({ auth, list, members, departments, onChanged }) {
     onChanged();
   };
   return h(React.Fragment, null,
-    h("p", { className: "muted" }, "Un étudiant ne peut pas changer lui-même le nom avec lequel il s'est inscrit : il en fait la demande ici. ",
+    h("p", { className: "muted" }, "Un étudiant ne peut pas changer lui-même son nom ni sa promotion : il en fait la demande ici. ",
       auth.isAdmin ? "Les demandes des responsables de département arrivent aussi ici." : "Vous voyez les demandes des étudiants de votre département."),
     error && h(Notice, { kind: "error" }, error),
     list.length === 0
-      ? h("div", { className: "empty" }, h("strong", null, "Aucune demande de changement de nom"), "Les demandes apparaîtront ici.")
+      ? h("div", { className: "empty" }, h("strong", null, "Aucune demande de modification"), "Les demandes apparaîtront ici.")
       : h("div", { className: "rows" }, list.map((r) => {
           const m = (members || []).find((x) => x.id === r.user_id) || { id: r.user_id };
           return h("div", { key: r.user_id, className: "row" },
             h(Avatar, { p: m, size: 48 }),
             h("div", { className: "row__main" },
-              h("div", { className: "row__title" }, m.full_name || "Compte", " → ", h("span", { style: { color: "var(--accent)" } }, r.new_name)),
+              h("div", { className: "row__title" }, m.full_name || "Compte",
+                r.new_name && h(React.Fragment, null, " → ", h("span", { style: { color: "var(--accent)" } }, r.new_name)),
+                r.new_promotion && h("span", { className: "muted" }, ` · promotion ${m.promotion || "?"} → `, h("span", { style: { color: "var(--accent)" } }, r.new_promotion))),
               h("div", { className: "row__sub" }, m.department ? depName(departments, m.department) : (m.role === "staff" ? "Responsable" : "Sans département"),
                 m.email ? ` · ${m.email}` : "", ` · demandé le ${formatDateTime(r.created_at)}`)),
             h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
               h("button", { className: "btn btn--ok btn--sm", disabled: busy === r.user_id, onClick: () => decide(r, true) }, "Accepter"),
               h("button", { className: "btn btn--danger btn--sm", disabled: busy === r.user_id, onClick: () => decide(r, false) }, "Refuser"))));
         })));
+}
+// Onglet « Œuvres » : les œuvres que l'on peut modérer, 48 par 48
+function ModerationWorks({ auth, store, busyId, delWork }) {
+  const dep = !auth.isAdmin && auth.profile ? DISCIPLINES.find((d) => d.slug === auth.profile.department) : null;
+  const wq = useWorkQuery(store, auth.isAdmin ? {} : { discipline: dep ? dep.name : "—" }, 48);
+  const works = wq.items.filter((w) => canModerate(auth, w.author));
+  return h(React.Fragment, null,
+    auth.isAdmin && h(ThumbBackfill, { store }),
+    wq.status === "loading" && !works.length ? h("p", { className: "muted" }, "Chargement…")
+      : works.length === 0 ? h("p", { className: "muted" }, auth.isAdmin ? "Aucune œuvre publiée." : "Aucune œuvre publiée par les étudiants de votre département.")
+      : h("div", { className: "rows" }, works.map((w) => h("div", { key: w.id, className: "row" },
+          h("img", { src: safeUrl(w.thumb_url || w.image_url), alt: "", className: "row__thumb", loading: "lazy" }),
+          h("div", { className: "row__main" },
+            h("a", { href: routes.work(w.id), className: "row__title" }, w.title),
+            h("div", { className: "row__sub" }, w.author.full_name, " · ", w.discipline, " · ", formatDate(w.created_at))),
+          h("button", { className: "btn btn--danger btn--sm", disabled: busyId === w.id, onClick: () => delWork(w) }, "Supprimer")))),
+    h(MoreButton, { q: wq }));
+}
+// Vignettes des œuvres publiées avant leur arrivée (admin général, une fois)
+function ThumbBackfill({ store }) {
+  const [left, setLeft] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const count = useCallback(() => {
+    if (SB_STATUS !== "ready") return;
+    sb.from("works").select("id", { count: "exact", head: true }).eq("archived", false).is("thumb_url", null)
+      .then((r) => setLeft(r.error ? null : (r.count || 0)));
+  }, []);
+  useEffect(() => { count(); }, [count, store.version]);
+  if (!left) return null;
+  const run = async () => {
+    setBusy(true); setMsg("");
+    let done = 0, failed = 0, skip = 0;
+    try {
+      for (;;) {
+        const r = await queryWorks({ noThumb: true }, skip, 50);
+        if (r.error) throw new Error(frError(r.error));
+        if (!r.data.length) break;
+        for (const w of r.data) {
+          try {
+            const res = await fetch(w.image_url);
+            if (!res.ok) throw new Error("image introuvable");
+            const thumb = await makeThumb(await res.blob());
+            const path = `archives/vignettes/${w.id}-${Date.now()}.jpg`;
+            const up = await sb.storage.from(BUCKET).upload(path, thumb, { cacheControl: "31536000", contentType: "image/jpeg", upsert: false });
+            if (up.error) throw new Error(frError(up.error));
+            const url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+            const s2 = await sb.rpc("admin_set_work_thumb", { p_work: w.id, p_thumb_url: url, p_thumb_path: path });
+            if (s2.error) { await sb.storage.from(BUCKET).remove([path]); throw new Error(frError(s2.error)); }
+            done++;
+          } catch (e) { failed++; skip++; }
+          setMsg(`Vignettes créées : ${done}${failed ? `, ${failed} impossible(s)` : ""}…`);
+        }
+        if (!r.hasMore) break;
+      }
+      setMsg(`${plural(done, "vignette créée", "vignettes créées")}${failed ? ` ; ${plural(failed, "œuvre n'a", "œuvres n'ont")} pas pu être traitée(s) (image manquante ?)` : ""}.`);
+    } catch (e) { setMsg((e.message || "Arrêté.") + " Relancez pour continuer."); }
+    setBusy(false);
+    store.reload();
+    count();
+  };
+  return h(Notice, { kind: "warn" },
+    `${plural(left, "œuvre n'a", "œuvres n'ont")} pas encore de vignette : la galerie les charge en grand. `,
+    h("button", { className: "btn btn--sm", disabled: busy, onClick: run, style: { marginLeft: 6 } }, busy ? "Création…" : "Créer les vignettes"),
+    msg && h("span", { style: { display: "block", marginTop: 6 } }, msg));
+}
+// Onglet « Rentrée » : réinscriptions (responsables) et nouvelle année (admin général)
+function RentreeTab({ auth, members, years, renewals, store, departments, onChanged }) {
+  const [zipDisc, setZipDisc] = useState(DISCIPLINES[0].name);
+  const [label, setLabel] = useState("");
+  const [days, setDays] = useState("30");
+  const [sel, setSel] = useState({});
+  const [busy, setBusy] = useState("");
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  if (years === "missing") return h(Notice, { kind: "warn" }, "La rentrée n'est pas encore activée : lancez le script sql-ajout-rentree.sql dans Supabase (voir le guide).");
+  if (!members || !years || !renewals) return h("p", { className: "muted" }, "Chargement…");
+  const y = years[0] || null;
+  const byId = Object.fromEntries(members.map((m) => [m.id, m]));
+  const mine = renewals.filter((r) => y && r.year_id === y.id && byId[r.user_id]);
+  const pending = mine.filter((r) => r.status === "pending");
+  const confirmedIds = new Set(mine.map((r) => r.user_id));
+  const waiting = y ? members.filter((m) => m.role === "student" && m.status !== "pending" && !m.alumni_batch && new Date(m.created_at) < new Date(y.opened_at) && !confirmedIds.has(m.id)) : [];
+  const decide = async (ids, approve) => {
+    if (!ids.length) return;
+    setError(""); setMsg(""); setBusy("decide");
+    const { data, error: e } = await sb.rpc("resolve_renewals", { p_users: ids, p_approve: approve });
+    setBusy("");
+    if (e) { setError(frError(e)); return; }
+    setSel({});
+    setMsg(approve ? `${plural(data || 0, "réinscription validée", "réinscriptions validées")}.` : `${plural(data || 0, "réinscription refusée", "réinscriptions refusées")} : l'étudiant peut corriger sa promotion et confirmer à nouveau.`);
+    onChanged();
+  };
+  const openYear = async () => {
+    setError(""); setMsg("");
+    if (label.trim().length < 4) { setError("Donnez un nom à l'année, par exemple « 2027-2028 »."); return; }
+    if (!window.confirm(`Ouvrir l'année ${label.trim()} ?\n\nChaque étudiant devra confirmer sa promotion, et son chef de département la valider, avant de publier à nouveau. Les étudiants auront ${days} jours pour télécharger leurs œuvres de l'année passée, qui passeront ensuite en vignettes.`)) return;
+    setBusy("open");
+    const { error: e } = await sb.rpc("admin_open_year", { p_label: label.trim(), p_days: Number(days) });
+    setBusy("");
+    if (e) { setError(frError(e)); return; }
+    setLabel(""); setMsg("Nouvelle année ouverte : les étudiants voient maintenant un bandeau pour confirmer leur promotion.");
+    onChanged();
+  };
+  const late = y && new Date(y.deadline) <= new Date();
+  const zipOld = async () => {
+    setError(""); setBusy("zip"); setMsg("Liste des œuvres…");
+    try {
+      const list = (await fetchAllWorks({ before: y.opened_at, discipline: zipDisc }, (n) => setMsg(`Liste des œuvres… ${n}`))).filter((w) => isPreviousYearWork(w, y));
+      if (!list.length) { setMsg(`Aucune œuvre de l'année passée en ${zipDisc}.`); setBusy(""); return; }
+      const errs = await zipWorks(list, `oeuvres-${safeName(zipDisc)}-avant-${safeName(y.label)}.zip`, `Œuvres de l'année précédant ${y.label}, ${zipDisc}`, (d, n) => setMsg(`Préparation du zip… ${d} / ${n}`));
+      setMsg(errs.length ? `Zip téléchargé, mais ${errs.length} image(s) manquent (liste dans LISEZ-MOI.txt). Réessayez avant d'archiver.` : "Zip téléchargé. Gardez-le sur un disque ou dans Google Drive avant d'archiver.");
+    } catch (e) { setError(e.message || "Le zip n'a pas pu être créé."); setMsg(""); }
+    setBusy("");
+  };
+  const archiveOld = async () => {
+    const typed = window.prompt(`Archiver les œuvres de l'année passée ?\n\nLes grandes images des œuvres publiées avant le ${formatDate(y.opened_at)} seront effacées de Supabase et remplacées par de petites vignettes. Les comptes ne changent pas. On ne peut pas revenir en arrière : téléchargez d'abord le zip.\n\nPour confirmer, tapez ARCHIVER :`);
+    if (typed === null) return;
+    if (typed.trim().toUpperCase() !== "ARCHIVER") { setError("Archivage annulé : il fallait taper ARCHIVER."); return; }
+    setError(""); setBusy("arch");
+    let n = 0;
+    try {
+      // Par paquets de 100 : les œuvres archivées sortent de la liste,
+      // celles à laisser (responsables, anciens en délai) sont sautées
+      let skip = 0;
+      for (;;) {
+        const r = await queryWorks({ before: y.opened_at }, skip, 100);
+        if (r.error) throw new Error(frError(r.error));
+        const todo = r.data.filter((w) => isPreviousYearWork(w, y));
+        skip += r.data.length - todo.length;
+        for (const w of todo) {
+          setMsg(`Archivage… ${n} œuvre(s) réduite(s)`);
+          await archiveWorkImage(w, `annee-${y.id}`, "admin_archive_year_work", { p_year: y.id });
+          n++;
+        }
+        if (!r.hasMore && !todo.length) break;
+        if (!r.data.length) break;
+      }
+      const f = await sb.rpc("admin_finish_year", { p_year: y.id });
+      if (f.error) throw new Error(frError(f.error));
+      setMsg(`Œuvres de l'année passée archivées : ${plural(n, "œuvre réduite", "œuvres réduites")} en vignette.`);
+    } catch (e) {
+      setError(`${e.message || "L'archivage s'est arrêté."} ${n} œuvre(s) déjà archivée(s) : relancez « Archiver » pour continuer.`);
+      setMsg("");
+    }
+    setBusy("");
+    store.reload();
+    onChanged();
+  };
+  const cancelYear = async () => {
+    if (!window.confirm(`Annuler l'ouverture de l'année ${y.label} ? Les confirmations de promotion de cette année seront effacées.`)) return;
+    const { error: e } = await sb.rpc("admin_cancel_year", { p_year: y.id });
+    if (e) { setError(frError(e)); return; }
+    setMsg("Ouverture de l'année annulée."); onChanged();
+  };
+  // Demandes en attente, rangées par département puis par promotion
+  const groups = {};
+  pending.forEach((r) => { const m = byId[r.user_id]; const k = (m.department ? depName(departments, m.department) : "Sans département") + " · " + r.promotion; (groups[k] = groups[k] || []).push({ r, m }); });
+  const chosen = pending.filter((r) => sel[r.user_id]).map((r) => r.user_id);
+  return h(React.Fragment, null,
+    error && h(Notice, { kind: "error" }, error),
+    msg && h(Notice, { kind: "ok" }, msg),
+    auth.isAdmin && h("div", { className: "panel" },
+      h("h2", { className: "panel__title" }, "Année en cours"),
+      y ? h(React.Fragment, null,
+        h("p", null, h("strong", null, y.label), ` · ouverte le ${formatDate(y.opened_at)} · `,
+          y.status === "archived" ? `œuvres de l'année passée archivées le ${formatDate(y.archived_at)}` : `téléchargement des œuvres de l'année passée jusqu'au ${formatDate(y.deadline)}`),
+        y.status === "notice" && h("div", { className: "btn-row" },
+          h("span", { className: "zip-pick" },
+            h("label", { htmlFor: "yr-zipdisc", className: "sr-only" }, "Département du zip"),
+            h("select", { id: "yr-zipdisc", value: zipDisc, onChange: (e) => setZipDisc(e.target.value) }, DISCIPLINES.map((d) => h("option", { key: d.slug, value: d.name }, d.name))),
+            h("button", { className: "btn btn--ghost btn--sm", disabled: !!busy, onClick: zipOld }, "1. Télécharger le zip")),
+          h("button", { className: "btn btn--danger btn--sm", disabled: !!busy || !late, title: late ? "" : "Possible après le délai", onClick: archiveOld }, "2. Archiver"),
+          h("button", { className: "btn btn--ghost btn--sm", disabled: !!busy, onClick: cancelYear }, "Annuler cette rentrée")))
+        : h("p", { className: "muted" }, "Aucune année ouverte pour l'instant."),
+      (!y || y.status === "archived") && h("div", { className: "alumni-form", style: { marginTop: 12 } },
+        h(Field, { id: "yr-label", label: "Ouvrir une nouvelle année", value: label, onChange: (e) => setLabel(e.target.value), maxLength: 40, placeholder: "ex. 2027-2028" }),
+        h("label", { htmlFor: "yr-days" }, "Délai pour télécharger les œuvres de l'année passée"),
+        h("select", { id: "yr-days", value: days, onChange: (e) => setDays(e.target.value) },
+          h("option", { value: "15" }, "15 jours"), h("option", { value: "30" }, "30 jours"), h("option", { value: "60" }, "60 jours")),
+        h("button", { className: "btn btn--sm", disabled: busy === "open", onClick: openYear, style: { justifySelf: "start", marginTop: 6 } }, "Ouvrir l'année")),
+      h("p", { className: "hint" }, "Passez d'abord les diplômés en anciens étudiants (onglet Anciens étudiants), puis ouvrez la nouvelle année.")),
+    y && h("div", { className: "panel" },
+      h("h2", { className: "panel__title" }, `Réinscriptions ${y.label}`),
+      pending.length === 0 ? h("p", { className: "muted" }, "Aucune confirmation de promotion en attente.")
+        : h(React.Fragment, null,
+            Object.keys(groups).sort().map((k) => h("div", { key: k, className: "renew-group" },
+              h("label", { className: "check renew-group__title" },
+                h("input", { type: "checkbox", checked: groups[k].every((x) => sel[x.r.user_id]), onChange: (e) => { const n = { ...sel }; groups[k].forEach((x) => { n[x.r.user_id] = e.target.checked; }); setSel(n); } }),
+                h("strong", null, k), h("span", { className: "muted" }, ` (${groups[k].length})`)),
+              groups[k].map(({ r, m }) => h("label", { key: r.user_id, className: "check renew-group__item" },
+                h("input", { type: "checkbox", checked: !!sel[r.user_id], onChange: (e) => setSel({ ...sel, [r.user_id]: e.target.checked }) }),
+                h("span", null, m.full_name, h("span", { className: "muted" }, m.promotion && m.promotion !== r.promotion ? ` · avant : ${m.promotion}` : "")))))),
+            h("div", { className: "btn-row", style: { marginTop: 10 } },
+              h("button", { className: "btn btn--sm", disabled: busy === "decide" || !chosen.length, onClick: () => decide(chosen, true) }, `Valider la sélection (${chosen.length})`),
+              h("button", { className: "btn btn--ghost btn--sm", disabled: busy === "decide" || !chosen.length, onClick: () => decide(chosen, false) }, "Refuser"))),
+      waiting.length > 0 && h("p", { className: "hint", style: { marginTop: 12 } }, `Pas encore confirmé (${waiting.length}) : `, waiting.slice(0, 30).map((m) => m.full_name).join(", "), waiting.length > 30 ? "…" : "")));
+}
+// Onglet « Anciens étudiants » (admin général seulement)
+function AlumniAdminTab({ members, batches, store, departments, onChanged }) {
+  const [label, setLabel] = useState("");
+  const [dep, setDep] = useState("");
+  const [promo, setPromo] = useState("");
+  const [days, setDays] = useState("30");
+  const [excluded, setExcluded] = useState({});
+  const [busy, setBusy] = useState("");
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  if (batches === "missing") return h(Notice, { kind: "warn" }, "Les anciens étudiants ne sont pas encore activés : lancez le script sql-ajout-anciens.sql dans Supabase (voir le guide).");
+  if (!members || !batches) return h("p", { className: "muted" }, "Chargement…");
+  const norm = (t) => normalize(t || "").replace(/\s+/g, "");
+  const candidates = members.filter((m) => m.role === "student" && !m.alumni_batch && m.status !== "pending"
+    && (!dep || m.department === dep) && (!promo.trim() || norm(m.promotion) === norm(promo)));
+  const chosen = candidates.filter((m) => !excluded[m.id]);
+  const create = async () => {
+    setError(""); setMsg("");
+    if (label.trim().length < 2) { setError("Donnez un nom à la promotion, par exemple « L4 2026-2027 »."); return; }
+    if (!chosen.length) { setError("Aucun étudiant choisi."); return; }
+    if (!window.confirm(`Passer ${plural(chosen.length, "étudiant", "étudiants")} en anciens étudiants (« ${label.trim()} ») ?\n\nIls ne pourront plus publier de nouvelle œuvre et auront ${days} jours pour télécharger les leurs. Vous pourrez encore annuler pendant ce délai.`)) return;
+    setBusy("create");
+    const { error: e } = await sb.rpc("admin_create_alumni_batch", { p_label: label.trim(), p_users: chosen.map((m) => m.id), p_days: Number(days) });
+    setBusy("");
+    if (e) { setError(frError(e)); return; }
+    setLabel(""); setPromo(""); setExcluded({});
+    setMsg("Promotion créée : les étudiants voient maintenant un bandeau pour télécharger leurs œuvres.");
+    onChanged();
+  };
+  const call = async (fn, args, ok) => {
+    setError(""); setMsg("");
+    const { error: e } = await sb.rpc(fn, args);
+    if (e) { setError(frError(e)); return false; }
+    if (ok) setMsg(ok);
+    onChanged();
+    return true;
+  };
+  const worksOf = async (b) => {
+    const ids = members.filter((m) => m.alumni_batch === b.id).map((m) => m.id);
+    const out = [];
+    for (let i = 0; i < ids.length; i += 100) out.push(...await fetchAllWorks({ userIds: ids.slice(i, i + 100), includeArchived: true }, (n) => setMsg(`Liste des œuvres… ${out.length + n}`)));
+    return out;
+  };
+  const downloadZip = async (b) => {
+    setError(""); setBusy("zip" + b.id); setMsg("Préparation du zip…");
+    try {
+      const errs = await zipWorks(await worksOf(b), `anciens-${safeName(b.label)}.zip`, `Œuvres de la promotion ${b.label}`, (d, n) => setMsg(`Préparation du zip… ${d} / ${n}`));
+      setMsg(errs.length ? `Zip téléchargé, mais ${errs.length} image(s) manquent (liste dans LISEZ-MOI.txt). Réessayez avant d'archiver.` : "Zip téléchargé. Gardez-le sur un disque ou dans Google Drive avant d'archiver.");
+    } catch (e) { setError(e.message || "Le zip n'a pas pu être créé."); setMsg(""); }
+    setBusy("");
+  };
+  const archive = async (b) => {
+    setError(""); setMsg("Liste des œuvres…");
+    let todo;
+    try { todo = (await worksOf(b)).filter((w) => !w.archived); } catch (e) { setError(e.message); setMsg(""); return; }
+    setMsg("");
+    const typed = window.prompt(`Archiver « ${b.label} » ?\n\nLes grandes images de ${plural(todo.length, "œuvre", "œuvres")} seront effacées de Supabase et remplacées par de petites vignettes, puis les comptes de ces ${plural(members.filter((x) => x.alumni_batch === b.id).length, "ancien étudiant", "anciens étudiants")} seront supprimés. On ne peut pas revenir en arrière : téléchargez d'abord le zip de la promotion.\n\nPour confirmer, tapez ARCHIVER :`);
+    if (typed === null) return;
+    if (typed.trim().toUpperCase() !== "ARCHIVER") { setError("Archivage annulé : il fallait taper ARCHIVER."); return; }
+    setError(""); setBusy("arch" + b.id);
+    let n = 0;
+    try {
+      for (const w of todo) {
+        setMsg(`Archivage… ${n} / ${todo.length}`);
+        await archiveWorkImage(w, String(b.id), "admin_archive_work", {});
+        n++;
+      }
+      // Photos de profil et fichiers restants des comptes qui vont être supprimés
+      setMsg("Suppression des comptes…");
+      for (const m of members.filter((x) => x.alumni_batch === b.id)) {
+        const paths = m.avatar_path ? [m.avatar_path] : [];
+        try { const l = await sb.storage.from(BUCKET).list(m.id, { limit: 1000 }); (l.data || []).forEach((f) => { if (f && f.name) paths.push(`${m.id}/${f.name}`); }); } catch (e) { /* dossier illisible : on garde la photo seulement */ }
+        if (paths.length) await sb.storage.from(BUCKET).remove([...new Set(paths)]);
+      }
+      const f = await sb.rpc("admin_finish_alumni_batch", { p_batch: b.id });
+      if (f.error) throw new Error(frError(f.error));
+      setMsg(`Promotion « ${b.label} » archivée : ${plural(n, "œuvre réduite", "œuvres réduites")} en vignette, ${plural(f.data || 0, "compte supprimé", "comptes supprimés")}.`);
+    } catch (e) {
+      setError(`${e.message || "L'archivage s'est arrêté."} ${n} œuvre(s) déjà archivée(s) : relancez « Archiver » pour continuer.`);
+      setMsg("");
+    }
+    setBusy("");
+    store.reload();
+    onChanged();
+  };
+  return h(React.Fragment, null,
+    h("p", { className: "muted" }, "Chaque année, passez les diplômés en anciens étudiants. Ils ont un délai pour télécharger leurs œuvres ; ensuite, vous téléchargez le zip de la promotion, puis vous archivez : les grandes images sont remplacées par des vignettes et les comptes des anciens sont supprimés. Les vignettes restent dans la page ", h("a", { href: "#/anciens" }, "Anciens étudiants"), "."),
+    error && h(Notice, { kind: "error" }, error),
+    msg && h(Notice, { kind: "ok" }, msg),
+    h("div", { className: "panel" },
+      h("h2", { className: "panel__title" }, "Nouvelle promotion d'anciens"),
+      h("div", { className: "alumni-form" },
+        h(Field, { id: "al-label", label: "Nom de la promotion", value: label, onChange: (e) => setLabel(e.target.value), maxLength: 80, placeholder: "ex. L4 2026-2027" }),
+        h("label", { htmlFor: "al-dep" }, "Département"),
+        h("select", { id: "al-dep", value: dep, onChange: (e) => setDep(e.target.value) },
+          h("option", { value: "" }, "Tous les départements"),
+          (departments || []).map((d) => h("option", { key: d.id, value: d.id }, d.name))),
+        h(Field, { id: "al-promo", label: "Promotion indiquée par les étudiants", value: promo, onChange: (e) => setPromo(e.target.value), maxLength: 40, placeholder: "ex. L4 (vide = tous)" }),
+        h("label", { htmlFor: "al-days" }, "Délai pour télécharger"),
+        h("select", { id: "al-days", value: days, onChange: (e) => setDays(e.target.value) },
+          h("option", { value: "15" }, "15 jours"), h("option", { value: "30" }, "30 jours"), h("option", { value: "60" }, "60 jours"))),
+      h("p", { className: "hint" }, `${plural(candidates.length, "étudiant correspond", "étudiants correspondent")}. Décochez ceux qui ne sont pas diplômés.`),
+      h("div", { className: "alumni-pick" }, candidates.map((m) => h("label", { key: m.id, className: "check" },
+        h("input", { type: "checkbox", checked: !excluded[m.id], onChange: (e) => setExcluded({ ...excluded, [m.id]: !e.target.checked }) }),
+        h("span", null, m.full_name, h("span", { className: "muted" }, " · ", m.department ? depName(departments, m.department) : "Sans département", m.promotion ? ` · ${m.promotion}` : ""))))),
+      h("button", { className: "btn btn--sm", disabled: busy === "create" || !chosen.length, onClick: create, style: { marginTop: 10 } }, `Passer ${chosen.length} en anciens étudiants`)),
+    batches.length === 0 ? null : h("div", { className: "rows" }, batches.map((b) => {
+      const ms = members.filter((m) => m.alumni_batch === b.id);
+      const late = new Date(b.deadline) <= new Date();
+      return h("div", { key: b.id, className: "row report-row" },
+        h("div", { className: "row__main" },
+          h("div", { className: "row__title" }, b.label, h("span", { className: "badge " + (b.status === "archived" ? "badge--approved" : "badge--pending") }, b.status === "archived" ? "Archivée" : late ? "Délai fini" : "En délai")),
+          b.status === "archived"
+            ? h("div", { className: "row__sub" }, `Archivée le ${formatDate(b.archived_at)}, comptes supprimés · `, h("a", { href: "#/anciens" }, "voir les vignettes"))
+            : h("div", { className: "row__sub" }, plural(ms.length, "ancien étudiant", "anciens étudiants"), ` · délai jusqu'au ${formatDate(b.deadline)}, comptes supprimés à l'archivage`),
+          b.status === "notice" && h("div", { className: "alumni-members" }, ms.map((m) => h("span", { key: m.id, className: "alumni-member" }, m.full_name, " ",
+            h("button", { className: "link-btn", onClick: () => call("admin_remove_from_alumni", { target: m.id }, `${m.full_name} redevient étudiant.`) }, "retirer"))))),
+        h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
+          b.status === "notice" && ms.length > 0 && h("button", { className: "btn btn--ghost btn--sm", disabled: !!busy, onClick: () => downloadZip(b) }, "1. Télécharger le zip"),
+          b.status === "notice" && h("button", { className: "btn btn--danger btn--sm", disabled: !!busy || !late, title: late ? "" : "Possible après le délai", onClick: () => archive(b) }, "2. Archiver"),
+          b.status === "notice" && h("button", { className: "btn btn--ghost btn--sm", disabled: !!busy, onClick: () => { if (window.confirm(`Annuler la promotion « ${b.label} » ? Tous redeviennent étudiants.`)) call("admin_cancel_alumni_batch", { p_batch: b.id }, "Promotion annulée."); } }, "Annuler la promotion"))));
+    })));
 }
 // Onglet « Contestations » (admin général seulement)
 function AppealsTab({ list, members, departments, onChanged }) {
@@ -2528,7 +3659,8 @@ function ReportsTab({ auth, store, departments, onChanged }) {
     setBusy(g.key);
     let err = null;
     if (r.target_type === "work") {
-      const w = store.items.find((x) => String(x.id) === String(r.target_id));
+      const got = await sb.from("works").select("*").eq("id", r.target_id).maybeSingle();
+      const w = got.data || store.get(r.target_id);
       err = w ? await removeWork(w) : (await sb.from("works").delete().eq("id", r.target_id)).error;
       store.reload();
     } else {
@@ -2599,6 +3731,10 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   const [suspending, setSuspending] = useState(null);
   const [nameReqs, setNameReqs] = useState(null);
   const [appeals, setAppeals] = useState(null);
+  const [batches, setBatches] = useState(null);
+  const [years, setYears] = useState(null);
+  const [resultAppeals, setResultAppeals] = useState(null);
+  const [renewals, setRenewals] = useState(null);
   const load = useCallback(async () => {
     const { data, error: e } = await sb.rpc("admin_list_members");
     if (e) { setError(frError(e)); setMembers([]); return; }
@@ -2608,7 +3744,7 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
     if (list.length) {
       const { data: pics } = await sb.from("profiles").select("*").in("id", list.map((m) => m.id));
       const byId = Object.fromEntries((pics || []).map((x) => [x.id, x]));
-      list.forEach((m) => { if (byId[m.id]) { m.avatar_url = byId[m.id].avatar_url || null; m.has_photo_col = "avatar_url" in byId[m.id]; } });
+      list.forEach((m) => { if (byId[m.id]) { m.avatar_url = byId[m.id].avatar_url || null; m.has_photo_col = "avatar_url" in byId[m.id]; m.alumni_batch = byId[m.id].alumni_batch || null; m.avatar_path = byId[m.id].avatar_path || null; } });
     }
     setMembers(list);
     const me = auth.user ? auth.user.id : null;
@@ -2618,7 +3754,16 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
     if (auth.isAdmin) {
       const ap = await sb.from("appeals").select("*").order("created_at", { ascending: false }).limit(200);
       setAppeals(ap.error ? "missing" : (ap.data || []));
+      const ab = await sb.from("alumni_batches").select("*").order("created_at", { ascending: false });
+      setBatches(ab.error ? "missing" : (ab.data || []));
     }
+    setResultAppeals(await loadOpenResultAppeals(me));
+    const yr = await sb.from("academic_years").select("*").order("opened_at", { ascending: false }).limit(5);
+    setYears(yr.error ? "missing" : (yr.data || []));
+    if (!yr.error && yr.data && yr.data[0]) {
+      const rn = await sb.from("renewals").select("*").eq("year_id", yr.data[0].id);
+      setRenewals(rn.error ? [] : (rn.data || []).filter((r) => r.user_id !== me));
+    } else setRenewals([]);
   }, [auth.user && auth.user.id, auth.isAdmin]);
   const isManager = auth.isManager;
   // Rechargé à chaque changement d'onglet, au retour sur la page et toutes les 30 secondes,
@@ -2684,8 +3829,11 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   };
   const canDeleteAccount = (m) => m.role !== "admin" && (auth.isAdmin || (m.role === "student" && m.department && m.department === myDep));
   const pending = (members || []).filter((m) => m.status === "pending");
-  const tabs = [["inscriptions", `Inscriptions en attente${members ? ` (${pending.length})` : ""}`], ["membres", auth.isAdmin ? "Tous les comptes" : "Étudiants du département"], ["noms", `Changements de nom${Array.isArray(nameReqs) && nameReqs.length ? ` (${nameReqs.length})` : ""}`],
-    ...(auth.isAdmin ? [["contestations", `Contestations${Array.isArray(appeals) && appeals.some((a) => a.status === "open") ? ` (${appeals.filter((a) => a.status === "open").length})` : ""}`]] : []), ["oeuvres", "Œuvres"], ["signalements", `Signalements${reportCount ? ` (${reportCount})` : ""}`]];
+  const tabs = [["inscriptions", `Inscriptions en attente${members ? ` (${pending.length})` : ""}`], ["membres", auth.isAdmin ? "Tous les comptes" : "Étudiants du département"], ["noms", `Demandes de modification${Array.isArray(nameReqs) && nameReqs.length ? ` (${nameReqs.length})` : ""}`],
+    ["visiteurs", "Visiteurs"],
+    ["rentree", `Rentrée${Array.isArray(renewals) && renewals.some((r) => r.status === "pending") ? ` (${renewals.filter((r) => r.status === "pending").length})` : ""}`],
+    ...(auth.isAdmin ? [["anciens", "Anciens étudiants"]] : []),
+    (() => { const n = (Array.isArray(appeals) ? appeals.filter((a) => a.status === "open").length : 0) + (Array.isArray(resultAppeals) ? resultAppeals.length : 0); return ["contestations", `Contestations${n ? ` (${n})` : ""}`]; })(), ["oeuvres", "Œuvres"], ["signalements", `Signalements${reportCount ? ` (${reportCount})` : ""}`]];
   const memberRow = (m) => h("div", { key: m.id, className: "row" },
     h(Avatar, { p: m, size: 48 }),
     h("div", { className: "row__main" },
@@ -2704,22 +3852,20 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
       m.role === "student" && suspending === m.id && h(SuspendChooser, { m, busy: busyId === m.id, onConfirm: suspend, onCancel: () => setSuspending(null) }),
       tab === "membres" && canDeleteAccount(m) && h("button", { className: "link-btn link-btn--danger", disabled: busyId === m.id, onClick: () => deleteAccount(m) }, "Supprimer le compte")));
   let body;
-  if (tab === "contestations" && auth.isAdmin) {
-    body = h(AppealsTab, { list: appeals, members, departments, onChanged: () => { load(); store.reload(); onMembersChanged(); } });
+  if (tab === "visiteurs") {
+    body = h(VisitorsTab, { auth, onChanged: onMembersChanged });
+  } else if (tab === "rentree") {
+    body = h(RentreeTab, { auth, members, years, renewals, store, departments, onChanged: () => { load(); store.reload(); onMembersChanged && onMembersChanged(); } });
+  } else if (tab === "anciens" && auth.isAdmin) {
+    body = h(AlumniAdminTab, { members, batches, store, departments, onChanged: () => { load(); store.reload(); } });
+  } else if (tab === "contestations") {
+    body = h(ContestationsTab, { auth, resultAppeals, appeals, members, departments, onChanged: () => { load(); store.reload(); onMembersChanged(); } });
   } else if (tab === "noms") {
     body = h(NameRequestsTab, { auth, list: nameReqs, members, departments, onChanged: () => { load(); store.reload(); onMembersChanged(); } });
   } else if (tab === "signalements") {
     body = h(ReportsTab, { auth, store, departments, onChanged: onReportsChanged });
   } else if (tab === "oeuvres") {
-    const works = store.items.filter((w) => canModerate(auth, w.author));
-    body = works.length === 0
-      ? h("p", { className: "muted" }, auth.isAdmin ? "Aucune œuvre publiée." : "Aucune œuvre publiée par les étudiants de votre département.")
-      : h("div", { className: "rows" }, works.map((w) => h("div", { key: w.id, className: "row" },
-          h("img", { src: safeUrl(w.image_url), alt: "", className: "row__thumb" }),
-          h("div", { className: "row__main" },
-            h("a", { href: routes.work(w.id), className: "row__title" }, w.title),
-            h("div", { className: "row__sub" }, w.author.full_name, " · ", w.discipline, " · ", formatDate(w.created_at))),
-          h("button", { className: "btn btn--danger btn--sm", disabled: busyId === w.id, onClick: () => delWork(w) }, "Supprimer"))));
+    body = h(ModerationWorks, { auth, store, busyId, delWork });
   } else if (members === null) {
     body = h("p", { className: "muted" }, "Chargement…");
   } else if (tab === "membres") {
@@ -2752,27 +3898,122 @@ function AboutPage() {
 }
 
 // ---------- Données ----------
+// Les œuvres ne sont plus toutes chargées d'un coup : chaque page demande
+// seulement ce qu'elle affiche (24 par 24). « store » garde en mémoire les
+// œuvres déjà vues, pour ouvrir une œuvre sans la recharger.
+const PAGE_SIZE = 24;
 function useWorks() {
-  const [state, setState] = useState(() => SB_STATUS === "ready"
-    ? { status: "loading", items: [], source: "db", error: "" }
-    : { status: "ready", items: EXAMPLE_WORKS, source: "example", error: "" });
-  const reload = useCallback(async () => {
-    if (SB_STATUS !== "ready") return;
-    const { data, error } = await sb.from("works").select("*, profiles(*)").order("created_at", { ascending: false }).limit(1000);
-    if (error) {
-      console.error("Lecture des œuvres impossible :", error);
-      setState({ status: "ready", items: [], source: "db", error: "Les œuvres n'ont pas pu être chargées. " + frError(error) });
-      return;
-    }
-    setState({ status: "ready", items: (data || []).map(rowToWork), source: "db", error: "" });
-  }, []);
+  const cache = useRef({});
+  const [version, setVersion] = useState(0);
+  const [error, setError] = useState("");
+  const live = SB_STATUS === "ready";
+  const put = useCallback((list) => { list.forEach((w) => { cache.current[w.id] = w; }); }, []);
+  const reload = useCallback(async () => { cache.current = {}; setVersion((v) => v + 1); }, []);
+  if (!live && !Object.keys(cache.current).length) put(EXAMPLE_WORKS);
+  return { status: "ready", source: live ? "db" : "example", error, setError, version, cache: cache.current, put, reload, get: (id) => cache.current[id] || null };
+}
+// Une page d'œuvres selon des critères (département, auteur, date, titre…)
+function escLike(t) { return String(t).replace(/[\\%_,()*:"'.]/g, " ").trim(); }
+async function queryWorks(spec, offset, limit) {
+  if (SB_STATUS !== "ready") {
+    const q = spec.q ? normalize(spec.q).split(/\s+/).filter(Boolean) : [];
+    const list = EXAMPLE_WORKS.filter((w) => (!spec.discipline || w.discipline === spec.discipline) && (!spec.userId || w.user_id === spec.userId)
+      && (!spec.since || w.created_at >= spec.since)
+      && q.every((x) => normalize([w.title, w.author.full_name, w.technique, w.discipline].join(" ")).includes(x)));
+    return { data: list.slice(offset, offset + limit), hasMore: list.length > offset + limit, error: null };
+  }
+  let qb = sb.from("works").select("*, profiles(*)");
+  if (!spec.includeArchived) qb = qb.eq("archived", false);
+  if (spec.archivedOnly) qb = qb.eq("archived", true);
+  if (spec.discipline) qb = qb.eq("discipline", spec.discipline);
+  if (spec.userId) qb = qb.eq("user_id", spec.userId);
+  if (spec.userIds) qb = qb.in("user_id", spec.userIds);
+  if (spec.since) qb = qb.gte("created_at", spec.since);
+  if (spec.before) qb = qb.lt("created_at", spec.before);
+  if (spec.noThumb) qb = qb.is("thumb_url", null);
+  if (spec.q) {
+    const words = String(spec.q).trim().split(/\s+/).filter(Boolean).slice(0, 4);
+    words.map(escLike).filter(Boolean).forEach((x) => { const v = `%${x}%`; qb = qb.or(`title.ilike.${v},technique.ilike.${v},discipline.ilike.${v}`); });
+  }
+  const { data, error } = await qb.order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + limit);
+  if (error) return { data: [], hasMore: false, error };
+  const rows = (data || []).map(rowToWork);
+  return { data: rows.slice(0, limit), hasMore: rows.length > limit, error: null };
+}
+// Toutes les œuvres répondant aux critères (pour l'admin : zip, archivage)
+async function fetchAllWorks(spec, onProgress) {
+  const all = [];
+  for (let off = 0; ; off += 500) {
+    const r = await queryWorks(spec, off, 500);
+    if (r.error) throw new Error(frError(r.error));
+    all.push(...r.data);
+    if (onProgress) onProgress(all.length);
+    if (!r.hasMore) return all;
+  }
+}
+// Liste paginée pour une page du site
+function useWorkQuery(store, spec, pageSize) {
+  const size = pageSize || PAGE_SIZE;
+  const key = JSON.stringify(spec);
+  const [st, setSt] = useState({ key: null, items: [], status: "loading", hasMore: false, error: "" });
+  const seq = useRef(0);
   useEffect(() => {
-    reload();
-    if (SB_STATUS !== "ready") return;
-    const t = setInterval(reload, 60000); // nouvelles œuvres toutes les minutes
-    return () => clearInterval(t);
-  }, [reload]);
-  return { ...state, reload };
+    if (spec === null) { setSt({ key, items: [], status: "ready", hasMore: false, error: "" }); return; }
+    const n = ++seq.current;
+    setSt((s) => ({ key, items: s.key === key ? s.items : [], status: "loading", hasMore: false, error: "" }));
+    queryWorks(spec, 0, size).then((r) => {
+      if (n !== seq.current) return;
+      store.put(r.data);
+      setSt({ key, items: r.data, status: "ready", hasMore: r.hasMore, error: r.error ? "Les œuvres n'ont pas pu être chargées. " + frError(r.error) : "" });
+    });
+  }, [key, store.version]);
+  const more = async () => {
+    const n = seq.current;
+    setSt((s) => ({ ...s, status: "more" }));
+    const r = await queryWorks(spec, st.items.length, size);
+    if (n !== seq.current) return;
+    store.put(r.data);
+    setSt((s) => ({ ...s, items: s.items.concat(r.data.filter((w) => !s.items.some((x) => x.id === w.id))), status: "ready", hasMore: r.hasMore, error: r.error ? frError(r.error) : "" }));
+  };
+  return { ...st, more };
+}
+// Une seule œuvre (page de l'œuvre, modification)
+function useWork(store, id) {
+  const [st, setSt] = useState(() => ({ work: id ? store.get(id) : null, status: id && !store.get(id) ? "loading" : "ready" }));
+  useEffect(() => {
+    if (!id) return;
+    const known = store.get(id);
+    if (known) { setSt({ work: known, status: "ready" }); }
+    if (SB_STATUS !== "ready") { setSt({ work: known, status: "ready" }); return; }
+    let alive = true;
+    sb.from("works").select("*, profiles(*)").eq("id", id).maybeSingle().then(({ data }) => {
+      if (!alive) return;
+      const w = data ? rowToWork(data) : null;
+      if (w) store.put([w]);
+      setSt({ work: w, status: "ready" });
+    });
+    return () => { alive = false; };
+  }, [id, store.version]);
+  return st;
+}
+// Nombre d'œuvres par département (sans charger les œuvres)
+function useDisciplineCounts(store) {
+  const [counts, setCounts] = useState(null);
+  useEffect(() => {
+    if (SB_STATUS !== "ready") {
+      const c = {}; DISCIPLINES.forEach((d) => { c[d.name] = EXAMPLE_WORKS.filter((w) => w.discipline === d.name).length; }); setCounts(c); return;
+    }
+    let alive = true;
+    Promise.all(DISCIPLINES.map((d) => sb.from("works").select("id", { count: "exact", head: true }).eq("archived", false).eq("discipline", d.name)
+      .then((r) => [d.name, r.error ? 0 : (r.count || 0)]))).then((pairs) => { if (alive) setCounts(Object.fromEntries(pairs)); });
+    return () => { alive = false; };
+  }, [store.version]);
+  return counts;
+}
+// Bouton « Voir plus d'œuvres »
+function MoreButton({ q }) {
+  if (!q.hasMore) return null;
+  return h("div", { className: "more-row" }, h("button", { className: "btn btn--ghost", onClick: q.more, disabled: q.status === "more" }, q.status === "more" ? "Chargement…" : "Voir plus d'œuvres"));
 }
 // ---------- Mémoire du navigateur (ce que l'étudiant a déjà vu) ----------
 function memGet(key) {
@@ -2788,33 +4029,35 @@ function memSet(key, value) {
 function useNewCounts(store, auth, route) {
   const who = auth.user ? auth.user.id : "visiteur";
   const key = "aba-rubriques-vues-" + who;
-  const [seen, setSeen] = useState(null);
-  const live = SB_STATUS === "ready" && store.status === "ready" && store.source === "db" && auth.ready;
-  const latest = (name) => store.items.filter((w) => w.discipline === name).reduce((m, w) => (w.created_at > m ? w.created_at : m), "");
+  const [counts, setCounts] = useState({});
+  const live = SB_STATUS === "ready" && auth.ready;
+  const watch = route.page === "news" || route.page === "home" ? route.page + (route.discipline || "") : "autre";
   useEffect(() => {
     if (!live) return;
-    let s = memGet(key);
-    if (!s || typeof s !== "object") {
+    let alive = true;
+    (async () => {
+      // Date de la dernière œuvre de chaque département (une ligne chacun)
+      const latestRows = await Promise.all(DISCIPLINES.map((d) => sb.from("works").select("created_at").eq("archived", false).eq("discipline", d.name)
+        .order("created_at", { ascending: false }).limit(1).then((r) => [d.slug, !r.error && r.data && r.data[0] ? r.data[0].created_at : ""])));
+      const latest = Object.fromEntries(latestRows);
+      let s = memGet(key);
       // Première visite : tout ce qui existe déjà est considéré comme vu
-      s = {};
-      DISCIPLINES.forEach((d) => { s[d.slug] = latest(d.name); });
-    }
-    // Rubrique ajoutée depuis la dernière visite : son contenu est considéré comme vu
-    DISCIPLINES.forEach((d) => { if (!(d.slug in s)) s = { ...s, [d.slug]: latest(d.name) }; });
-    const opened = route.page === "news" ? DISCIPLINES
-      : route.page === "home" && route.discipline ? [DISC_BY_NAME[route.discipline]] : [];
-    opened.forEach((d) => {
-      const l = latest(d.name);
-      if (l && l > (s[d.slug] || "")) s = { ...s, [d.slug]: l };
-    });
-    memSet(key, s);
-    setSeen(s);
-  }, [live, key, store.items, route.page, route.discipline]);
-  const counts = {};
-  DISCIPLINES.forEach((d) => {
-    counts[d.name] = !seen ? 0 : store.items.filter((w) =>
-      w.discipline === d.name && w.created_at > (seen[d.slug] || "") && !(auth.user && w.user_id === auth.user.id)).length;
-  });
+      if (!s || typeof s !== "object") s = { ...latest };
+      // Rubrique ajoutée depuis la dernière visite : son contenu est considéré comme vu
+      DISCIPLINES.forEach((d) => { if (!(d.slug in s)) s = { ...s, [d.slug]: latest[d.slug] }; });
+      const opened = route.page === "news" ? DISCIPLINES : route.page === "home" && route.discipline ? [DISC_BY_NAME[route.discipline]] : [];
+      opened.forEach((d) => { if (d && latest[d.slug] && latest[d.slug] > (s[d.slug] || "")) s = { ...s, [d.slug]: latest[d.slug] }; });
+      memSet(key, s);
+      const pairs = await Promise.all(DISCIPLINES.map((d) => {
+        if (!latest[d.slug] || latest[d.slug] <= (s[d.slug] || "")) return Promise.resolve([d.name, 0]);
+        let q = sb.from("works").select("id", { count: "exact", head: true }).eq("archived", false).eq("discipline", d.name).gt("created_at", s[d.slug] || "1970-01-01");
+        if (auth.user) q = q.neq("user_id", auth.user.id);
+        return q.then((r) => [d.name, r.error ? 0 : (r.count || 0)]);
+      }));
+      if (alive) setCounts(Object.fromEntries(pairs));
+    })();
+    return () => { alive = false; };
+  }, [live, key, watch, store.version]);
   return counts;
 }
 
@@ -2937,6 +4180,22 @@ function useAuth() {
       data.status = "approved";
       data.suspended_until = null;
     }
+    if (data && data.alumni_batch) {
+      const ab = await sb.from("alumni_batches").select("*").eq("id", data.alumni_batch).maybeSingle();
+      if (!ab.error && ab.data) data.alumni = ab.data;
+    }
+    if (data && data.role === "student" && !data.alumni) {
+      const yr = await sb.from("academic_years").select("*").order("opened_at", { ascending: false }).limit(1);
+      const y = !yr.error && yr.data && yr.data[0];
+      if (y) {
+        data.year = y;
+        if (new Date(data.created_at) < new Date(y.opened_at)) {
+          const rn = await sb.from("renewals").select("*").eq("user_id", uid).eq("year_id", y.id).maybeSingle();
+          data.renewal = !rn.error ? rn.data : null;
+          data.needsRenewal = !(data.renewal && data.renewal.status === "approved");
+        }
+      }
+    }
     if (data && data.status === "refused") {
       const sr = await sb.from("suspension_reasons").select("reason, decided_at").eq("user_id", uid).maybeSingle();
       if (!sr.error && sr.data) { data.suspension_reason = sr.data.reason; data.suspension_at = sr.data.decided_at; }
@@ -2967,7 +4226,7 @@ function useAuth() {
   return {
     ready, user, profile, isAdmin, isStaff,
     isManager: isAdmin || isStaff,
-    isApproved: !!(profile && (effStatus(profile) === "approved" || isAdmin || isStaff)),
+    isApproved: !!(profile && (isAdmin || isStaff || (effStatus(profile) === "approved" && !(profile.alumni && profile.alumni.status === "archived")))),
     needsPhoto,
     recovery: recovery && !!user,
     endRecovery: () => setRecovery(false),
@@ -2994,7 +4253,18 @@ function usePendingCount(isAdmin, uid) {
     const names = await sb.from("name_requests").select("user_id");
     const apps = await sb.from("appeals").select("id, user_id").eq("status", "open");
     const others = (r) => r.user_id !== uid;
-    setN((count || 0) + (names.error ? 0 : (names.data || []).filter(others).length) + (apps.error ? 0 : (apps.data || []).filter(others).length));
+    // Réinscriptions en attente pour l'année en cours (sql-ajout-rentree.sql)
+    let ren = 0;
+    const yr = await sb.from("academic_years").select("id").order("opened_at", { ascending: false }).limit(1);
+    if (!yr.error && yr.data && yr.data[0]) {
+      const rn = await sb.from("renewals").select("user_id").eq("year_id", yr.data[0].id).eq("status", "pending");
+      ren = rn.error ? 0 : (rn.data || []).filter(others).length;
+    }
+    const rap = await sb.from("result_appeals").select("user_id").eq("status", "open");
+    const vc = await sb.from("visitor_comments").select("id", { count: "exact", head: true }).eq("status", "pending");
+    const cr = await sb.from("contact_requests").select("id", { count: "exact", head: true }).eq("status", "new");
+    ren += (vc.error ? 0 : vc.count || 0) + (cr.error ? 0 : cr.count || 0);
+    setN((count || 0) + (names.error ? 0 : (names.data || []).filter(others).length) + (apps.error ? 0 : (apps.data || []).filter(others).length) + ren + (rap.error ? 0 : (rap.data || []).filter(others).length));
   }, [isAdmin, uid]);
   useEffect(() => {
     load();
@@ -3033,7 +4303,7 @@ function useRoute() {
 
 const PAGE_TITLES = {
   forum: "Discussion", topic: "Discussion", login: "Connexion", account: "Mon compte", admin: "Espace admin",
-  about: "À propos", notfound: "Page introuvable", student: "Profil", search: "Recherche", charter: "Charte d'utilisation", news: "Nouvelles œuvres", actus: "Actualités", actu: "Actualité", "actu-edit": "Publier une actualité"
+  about: "À propos", alumni: "Anciens étudiants", results: "Résultats", notfound: "Page introuvable", student: "Profil", search: "Recherche", charter: "Charte d'utilisation", news: "Nouvelles œuvres", actus: "Actualités", actu: "Actualité", "actu-edit": "Publier une actualité"
 };
 function App() {
   const route = useRoute();
@@ -3050,10 +4320,10 @@ function App() {
   useEffect(() => {
     let t = PAGE_TITLES[route.page];
     if (route.page === "home" && route.discipline) t = route.discipline;
-    if (route.page === "work") { const w = store.items.find((x) => String(x.id) === String(route.workId)); t = w ? w.title : "Œuvre"; }
+    if (route.page === "work") { const w = store.get(route.workId); t = w ? w.title : "Œuvre"; }
     if (route.page === "edit") t = route.workId ? "Modifier une œuvre" : "Publier une œuvre";
     document.title = t ? `${t} — ${SITE_SHORT}` : `${SITE_NAME} — ${SITE_TAGLINE}`;
-  }, [route, store.items]);
+  }, [route, store.version]);
   let page;
   switch (route.page) {
     case "home": page = h(HomePage, { discipline: route.discipline || null, store, auth, newCounts, news, departments }); break;
@@ -3061,6 +4331,8 @@ function App() {
     case "edit": page = h(WorkEditor, { key: String(route.workId), workId: route.workId, store, auth }); break;
     case "student": page = h(StudentPage, { key: route.userId, userId: route.userId, store, departments, auth }); break;
     case "charter": page = h(CharterPage, null); break;
+    case "alumni": page = h(AlumniPage, { departments }); break;
+    case "results": page = auth.isManager ? h(ResultsAdminPage, { auth, departments }) : h(MyResultsPage, { auth }); break;
     case "search": page = h(SearchPage, { q: route.q, store, departments, auth }); break;
     case "forum": page = h(ForumPage, { auth }); break;
     case "topic": page = h(TopicPage, { key: route.topicId, topicId: route.topicId, auth }); break;
@@ -3079,6 +4351,8 @@ function App() {
     h(StatusBanner, { notice: statusNotice }),
     h(PhotoBanner, { auth, route }),
     h(WarningBanner, { auth, warnings }),
+    h(AlumniBanner, { auth, store }),
+    h(RenewalBanner, { key: auth.user ? auth.user.id : "anon", auth, store }),
     page,
     h(Footer, null));
 }
