@@ -2,7 +2,7 @@
 // et d'afficher la dernière version visitée quand il n'y a pas de réseau.
 // Quand vous modifiez le site, augmentez le numéro ci-dessous (v2, v3…)
 // pour que les téléphones récupèrent la nouvelle version.
-const CACHE = "aba-kinshasa-v21";
+const CACHE = "aba-kinshasa-v23";
 const APP_FILES = [
   "./",
   "./index.html",
