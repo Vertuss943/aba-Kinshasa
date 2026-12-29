@@ -485,7 +485,6 @@ const DEPARTMENTS_FALLBACK = DISCIPLINES.map((d, i) => ({ id: d.slug, name: d.na
 // ===========================================================
 const CHARTER = {
   "title": "Charte d'utilisation de l'espace des étudiants",
-  "version": "Projet du 29 décembre 2026, à relire et à valider par l'Académie",
   "intro": "Cette charte s'applique à tous les comptes de l'espace des étudiants de l'Académie des Beaux-Arts de Kinshasa : étudiants, responsables de département et administration. Elle sert de base aux responsables pour décider si un compte doit être suspendu.",
   "sections": [
     {
@@ -496,7 +495,16 @@ const CHARTER = {
       ]
     },
     {
-      "title": "2. Ce qui est interdit",
+      "title": "2. Les droits d'auteur sur les œuvres",
+      "paras": [
+        "Une œuvre est protégée par le droit d'auteur dès sa création, sans aucune démarche à faire. En RDC, c'est l'ordonnance-loi de 1986 sur le droit d'auteur qui s'applique.",
+        "L'étudiant garde tous les droits sur les œuvres qu'il publie. En les publiant, il autorise seulement l'Académie à les montrer sur ce site, gratuitement et sans exclusivité. Il peut retirer cette autorisation à tout moment en supprimant l'œuvre.",
+        "En publiant, l'étudiant confirme que l'œuvre est la sienne, ou qu'il a le droit de la montrer.",
+        "Personne ne peut reprendre, copier, modifier ou vendre l'œuvre d'un autre étudiant sans l'accord de son auteur."
+      ]
+    },
+    {
+      "title": "3. Ce qui est interdit",
       "paras": [
         "Dans les commentaires, la discussion, les photos de profil, les biographies et les titres ou descriptions d'œuvres, il est interdit de viser une personne ou un groupe par :"
       ],
@@ -509,66 +517,31 @@ const CHARTER = {
       ]
     },
     {
-      "title": "3. Les sanctions",
+      "title": "4. Les sanctions",
       "paras": [
-        "Selon la gravité et la répétition, les responsables appliquent la grille ci-dessous. Le contenu en cause peut être supprimé à chaque niveau. Une récidive est comptée sur les 12 derniers mois."
-      ],
-      "table": {
-        "head": [
-          "Gravité",
-          "Exemples",
-          "1re fois",
-          "2e fois",
-          "3e fois"
-        ],
-        "rows": [
-          [
-            "Écart léger",
-            "Une insulte isolée, un propos agressif",
-            "Avertissement",
-            "1 jour",
-            "3 jours"
-          ],
-          [
-            "Faute",
-            "Insultes répétées, attaque personnelle",
-            "3 jours",
-            "7 jours",
-            "15 jours"
-          ],
-          [
-            "Faute grave",
-            "Menaces, harcèlement, attaque haineuse",
-            "15 jours",
-            "30 jours",
-            "Sans date de fin"
-          ],
-          [
-            "Faute très grave",
-            "Appel à la violence, menace de mort, contenu illégal",
-            "Sans date de fin ou suppression du compte",
-            "",
-            ""
-          ]
-        ]
-      }
+        "Les responsables choisissent la sanction selon la gravité des faits et leur répétition. Dans tous les cas, le contenu en cause peut être supprimé.",
+        "Pour un écart isolé, comme une insulte ou un propos agressif, l'étudiant reçoit d'abord un avertissement. S'il recommence, son compte peut être suspendu quelques jours.",
+        "Des insultes répétées ou une attaque personnelle entraînent une suspension de quelques jours à deux semaines. Les menaces, le harcèlement ou une attaque haineuse entraînent une suspension plus longue, qui peut aller jusqu'à un mois.",
+        "Un appel à la violence, une menace de mort ou un contenu illégal peut entraîner une suspension sans date de fin, ou la suppression du compte. C'est aussi le cas quand des fautes graves se répètent.",
+        "Une récidive est comptée sur les 12 derniers mois."
+      ]
     },
     {
-      "title": "4. Qui décide",
+      "title": "5. Qui décide",
       "paras": [
         "Les responsables d'un département (chef de département et secrétaires) décident pour les étudiants de leur département. L'administration générale décide pour tous les comptes, y compris ceux des responsables.",
         "Tout membre validé peut signaler une œuvre, un commentaire ou un message de la discussion qui ne respecte pas cette charte, avec le bouton « Signaler ». Seuls les responsables concernés voient le signalement ; la personne signalée ne sait pas qui l'a signalée. Un signalement n'entraîne aucune sanction automatique : un responsable examine d'abord le contenu."
       ]
     },
     {
-      "title": "5. Être informé et contester",
+      "title": "6. Être informé et contester",
       "paras": [
         "L'étudiant suspendu voit sur son compte la date de fin de sa suspension. Le responsable lui explique le motif par un moyen officiel de l'Académie.",
         "L'étudiant peut contester la décision auprès de l'administration générale dans les 7 jours. L'administration générale peut confirmer, réduire ou annuler la sanction."
       ]
     },
     {
-      "title": "6. Modification de la charte",
+      "title": "7. Modification de la charte",
       "paras": [
         "L'administration de l'Académie peut modifier cette charte. La version en vigueur est toujours celle publiée sur le site."
       ]
@@ -576,7 +549,7 @@ const CHARTER = {
   ]
 };
 
-// Motifs de signalement (repris de la charte, partie 2)
+// Motifs de signalement (repris de la charte, partie 3)
 const REPORT_REASONS = [
   ["violence", "Violence ou appel à la violence"],
   ["menaces", "Menaces ou intimidation"],
@@ -1426,7 +1399,7 @@ function StudentPage({ userId, store, departments, auth }) {
 // ---------- Charte d'utilisation ----------
 function CharterBody() {
   return h("div", { className: "charter" },
-    h("p", { className: "charter__version" }, CHARTER.version),
+    CHARTER.version && h("p", { className: "charter__version" }, CHARTER.version),
     h("p", null, CHARTER.intro),
     CHARTER.sections.map((sec) => h("section", { key: sec.title },
       h("h2", null, sec.title),
