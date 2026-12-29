@@ -913,13 +913,61 @@ function PendingNotice({ auth }) {
     h(NotifyButton, null));
 }
 // Affiche le contenu seulement pour un étudiant validé (ou un admin)
+// Réduction des images dans le navigateur avant l'envoi, pour ménager le
+// stockage gratuit de Supabase. Les GIF (souvent animés) restent tels quels.
+// Si le navigateur ne sait pas faire, l'image part telle quelle.
+const MAX_INPUT = 25 * 1024 * 1024;   // photo choisie (avant réduction)
+const MAX_UPLOAD = 5 * 1024 * 1024;   // limite du stockage
+const SHRINK_WORK = { maxSide: 2000, target: 600 * 1024 };
+const SHRINK_AVATAR = { maxSide: 600, target: 150 * 1024 };
+async function shrinkImage(file, opts) {
+  const { maxSide, target } = opts || SHRINK_WORK;
+  if (!file || file.type === "image/gif" || typeof window.createImageBitmap !== "function") return file;
+  try {
+    let bmp;
+    try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) { bmp = await createImageBitmap(file); }
+    const w0 = bmp.width, h0 = bmp.height;
+    if (!w0 || !h0) return file;
+    let scale = Math.min(1, maxSide / Math.max(w0, h0));
+    if (scale === 1 && file.size <= target && file.type === "image/jpeg") return file;
+    const qualities = [0.85, 0.8, 0.75, 0.75, 0.75, 0.75];
+    let best = null;
+    for (let i = 0; i < qualities.length; i++) {
+      if (i >= 3) scale *= 0.85;
+      const w = Math.max(1, Math.round(w0 * scale)), hh = Math.max(1, Math.round(h0 * scale));
+      const c = document.createElement("canvas");
+      c.width = w; c.height = hh;
+      const ctx = c.getContext("2d");
+      if (!ctx) return file;
+      ctx.fillStyle = "#fff"; // fond blanc à la place de la transparence
+      ctx.fillRect(0, 0, w, hh);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bmp, 0, 0, w, hh);
+      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", qualities[i]));
+      if (!blob) return file;
+      best = blob;
+      if (blob.size <= target) break;
+    }
+    if (bmp.close) bmp.close();
+    if (!best || (best.size >= file.size && file.size <= MAX_UPLOAD)) return file;
+    const name = (file.name || "image").replace(/\.[^.]+$/, "") + ".jpg";
+    return new File([best], name, { type: "image/jpeg" });
+  } catch (e) {
+    console.warn("Image non réduite :", e);
+    return file;
+  }
+}
+const TOO_BIG = "Cette image est trop lourde, même réduite (5 Mo maximum). Choisissez-en une plus légère.";
+
 // Photo de profil obligatoire pour les étudiants
 const PHOTO_ADVICE = "Choisissez une photo récente sur un fond uni, où votre visage est bien visible : de face, bien éclairé, sans lunettes de soleil.";
 let reloadProfileNow = null; // rempli par useAuth, pour recharger le profil après un envoi
 async function uploadAvatar(uid, f, oldPath) {
   if (!f) return "Choisissez une photo.";
   if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return "Choisissez une image JPG, PNG ou WebP.";
-  if (f.size > 5 * 1024 * 1024) return "La photo dépasse 5 Mo. Choisissez-en une plus légère.";
+  if (f.size > MAX_INPUT) return "La photo dépasse 25 Mo. Choisissez-en une plus légère.";
+  f = await shrinkImage(f, SHRINK_AVATAR);
+  if (f.size > MAX_UPLOAD) return TOO_BIG;
   const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[f.type];
   const path = `${uid}/avatar-${Date.now()}.${ext}`;
   const { error: upErr } = await sb.storage.from(BUCKET).upload(path, f, { cacheControl: "31536000", contentType: f.type, upsert: false });
@@ -1304,7 +1352,7 @@ function ActuForm({ existing, news, auth, departments, title }) {
     setError("");
     if (!f) return;
     if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) { setError("Choisissez une image JPG, PNG, WebP ou GIF."); e.target.value = ""; return; }
-    if (f.size > 5 * 1024 * 1024) { setError("Cette image dépasse 5 Mo."); e.target.value = ""; return; }
+    if (f.size > (f.type === "image/gif" ? MAX_UPLOAD : MAX_INPUT)) { setError(f.type === "image/gif" ? "Ce GIF dépasse 5 Mo." : "Cette image dépasse 25 Mo."); e.target.value = ""; return; }
     setFile(f);
     setPreview(URL.createObjectURL(f));
   };
@@ -1321,9 +1369,11 @@ function ActuForm({ existing, news, auth, departments, title }) {
     let image_path = image_url ? form.image_path || null : null;
     let uploaded = null;
     if (file) {
-      const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[file.type] || "jpg";
+      const file2 = await shrinkImage(file, SHRINK_WORK);
+      if (file2.size > MAX_UPLOAD) { setBusy(false); setError(TOO_BIG); return; }
+      const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[file2.type] || "jpg";
       uploaded = `${uid}/actu-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error: upErr } = await sb.storage.from(BUCKET).upload(uploaded, file, { cacheControl: "31536000", contentType: file.type, upsert: false });
+      const { error: upErr } = await sb.storage.from(BUCKET).upload(uploaded, file2, { cacheControl: "31536000", contentType: file2.type, upsert: false });
       if (upErr) { setBusy(false); setError(frError(upErr)); return; }
       image_url = sb.storage.from(BUCKET).getPublicUrl(uploaded).data.publicUrl;
       image_path = uploaded;
@@ -1679,7 +1729,7 @@ function WorkForm({ existing, store, auth, title }) {
     setError("");
     if (!f) return;
     if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) { setError("Choisissez une image JPG, PNG, WebP ou GIF."); e.target.value = ""; return; }
-    if (f.size > 5 * 1024 * 1024) { setError("Cette image dépasse 5 Mo. Réduisez-la avant de l'envoyer."); e.target.value = ""; return; }
+    if (f.size > (f.type === "image/gif" ? MAX_UPLOAD : MAX_INPUT)) { setError(f.type === "image/gif" ? "Ce GIF dépasse 5 Mo. Réduisez-le avant de l'envoyer." : "Cette image dépasse 25 Mo. Réduisez-la avant de l'envoyer."); e.target.value = ""; return; }
     setFile(f);
     setPreview(URL.createObjectURL(f));
   };
@@ -1697,9 +1747,11 @@ function WorkForm({ existing, store, auth, title }) {
     let image_path = form.image_path || null;
     let uploadedPath = null;
     if (file) {
-      const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[file.type] || "jpg";
+      const file2 = await shrinkImage(file, SHRINK_WORK);
+      if (file2.size > MAX_UPLOAD) { setBusy(false); setError(TOO_BIG); return; }
+      const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[file2.type] || "jpg";
       uploadedPath = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error: upErr } = await sb.storage.from(BUCKET).upload(uploadedPath, file, { cacheControl: "31536000", contentType: file.type, upsert: false });
+      const { error: upErr } = await sb.storage.from(BUCKET).upload(uploadedPath, file2, { cacheControl: "31536000", contentType: file2.type, upsert: false });
       if (upErr) { setBusy(false); setError(frError(upErr)); return; }
       image_url = sb.storage.from(BUCKET).getPublicUrl(uploadedPath).data.publicUrl;
       image_path = uploadedPath;
@@ -1740,7 +1792,7 @@ function WorkForm({ existing, store, auth, title }) {
           DISCIPLINES.filter((d) => d.section === sec).map((d) => h("option", { key: d.slug, value: d.name }, d.name))))),
       h("label", { htmlFor: "w-file" }, existing ? "Photo de l'œuvre (choisissez un fichier pour la remplacer)" : "Photo de l'œuvre *"),
       h("input", { id: "w-file", type: "file", accept: "image/jpeg,image/png,image/webp,image/gif", onChange: onFile }),
-      h("span", { className: "hint" }, "JPG, PNG, WebP ou GIF, 5 Mo maximum. Photographiez l'œuvre de face, avec une bonne lumière."),
+      h("span", { className: "hint" }, "JPG, PNG, WebP ou GIF. La photo est allégée automatiquement avant l'envoi, sans perte visible (GIF : 5 Mo maximum, envoyé tel quel). Photographiez l'œuvre de face, avec une bonne lumière."),
       preview && h("img", { src: safeUrl(preview), alt: "Aperçu de la photo", className: "preview" }),
       h("div", { className: "form-row" },
         h("div", { className: "form", style: { gap: 6 } }, h(Field, { id: "w-tech", label: "Technique / matériaux", value: form.technique, onChange: set("technique"), maxLength: 120, placeholder: "ex. Acrylique sur toile" })),
@@ -1873,7 +1925,7 @@ function LoginPage({ auth, departments }) {
     setError("");
     if (!f) return;
     if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { setError("Choisissez une photo JPG, PNG ou WebP."); return; }
-    if (f.size > 5 * 1024 * 1024) { setError("La photo dépasse 5 Mo. Choisissez-en une plus légère."); return; }
+    if (f.size > MAX_INPUT) { setError("La photo dépasse 25 Mo. Choisissez-en une plus légère."); return; }
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     setPhoto(f);
     setPhotoUrl(URL.createObjectURL(f));
@@ -1951,7 +2003,7 @@ function LoginPage({ auth, departments }) {
           h("div", null,
             h("label", { className: "btn btn--ghost btn--sm", htmlFor: "a-photo", style: { marginTop: 0 } }, photo ? "Changer la photo" : "Choisir une photo"),
             h("input", { id: "a-photo", type: "file", accept: "image/jpeg,image/png,image/webp", onChange: pickPhoto, className: "sr-only" }),
-            h("p", { className: "hint", style: { margin: "6px 0 0" } }, "Obligatoire. ", PHOTO_ADVICE, " JPG, PNG ou WebP, 5 Mo maximum. Elle aide les responsables à vérifier votre inscription.")))),
+            h("p", { className: "hint", style: { margin: "6px 0 0" } }, "Obligatoire. ", PHOTO_ADVICE, " JPG, PNG ou WebP, allégée automatiquement. Elle aide les responsables à vérifier votre inscription.")))),
       mode === "signup" && h(Field, { id: "a-promo", label: "Promotion (facultatif)", value: form.promotion, onChange: set("promotion"), maxLength: 80, placeholder: "ex. G2", hint: "Aide les responsables à vérifier votre inscription." }),
       h(Field, { id: "a-email", label: "Adresse e-mail", type: "email", value: form.email, onChange: set("email"), required: true, autoComplete: "email" }),
       mode !== "forgot" && h(Field, {
@@ -2082,7 +2134,7 @@ function ProfileCard({ auth }) {
         h("label", { className: "btn btn--ghost btn--sm", htmlFor: "p-avatar", style: { marginTop: 0 } }, p.avatar_url ? "Changer la photo" : "Ajouter une photo"),
         h("input", { id: "p-avatar", type: "file", accept: "image/jpeg,image/png,image/webp", onChange: onFile, className: "sr-only" }),
         p.avatar_url && p.role !== "student" && h("button", { type: "button", className: "link-btn", style: { marginLeft: 12 }, onClick: removePhoto, disabled: busy }, "Retirer"),
-        h("p", { className: "hint", style: { margin: "6px 0 0" } }, p.role === "student" ? "Obligatoire. " : "", PHOTO_ADVICE, " JPG, PNG ou WebP, 5 Mo maximum."))),
+        h("p", { className: "hint", style: { margin: "6px 0 0" } }, p.role === "student" ? "Obligatoire. " : "", PHOTO_ADVICE, " JPG, PNG ou WebP, allégée automatiquement."))),
     h("label", { htmlFor: "p-bio" }, "Biographie"),
     h("textarea", { id: "p-bio", rows: 5, maxLength: 600, value: bio, onChange: (e) => setBio(e.target.value), placeholder: "Votre parcours, vos techniques, ce qui vous inspire…" }),
     h("span", { className: "hint" }, `${bio.length} / 600 caractères. Visible sur votre page, par tous les visiteurs.`),
