@@ -350,6 +350,14 @@ main{flex:1}
 .report-list__comment{display:block;font-style:italic}
 .report-outcome{margin:8px 0 0;font-size:13.5px;font-weight:700;color:var(--ok)}
 .report-row .row__actions .btn-row{flex-wrap:wrap;justify-content:flex-end}
+/* Photo de profil obligatoire */
+.sr-only{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0,0,0,0) !important;white-space:nowrap !important;border:0 !important;min-width:0 !important}
+.photo-needed{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--gold);background:var(--gold-soft);border-radius:14px;padding:18px}
+.photo-needed p{margin:6px 0 10px;color:var(--ink)}
+.photo-needed--compact{padding:12px 14px;gap:12px}
+.photo-needed--compact p{font-size:14px}
+.status-banner--photo{background:var(--gold-soft);border-bottom:1px solid var(--gold)}
+.status-banner--photo .status-banner__text strong{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -832,12 +840,63 @@ function PendingNotice({ auth }) {
     h(NotifyButton, null));
 }
 // Affiche le contenu seulement pour un étudiant validé (ou un admin)
+// Photo de profil obligatoire pour les étudiants
+const PHOTO_ADVICE = "Choisissez une photo récente sur un fond uni, où votre visage est bien visible : de face, bien éclairé, sans lunettes de soleil.";
+let reloadProfileNow = null; // rempli par useAuth, pour recharger le profil après un envoi
+async function uploadAvatar(uid, f, oldPath) {
+  if (!f) return "Choisissez une photo.";
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return "Choisissez une image JPG, PNG ou WebP.";
+  if (f.size > 5 * 1024 * 1024) return "La photo dépasse 5 Mo. Choisissez-en une plus légère.";
+  const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[f.type];
+  const path = `${uid}/avatar-${Date.now()}.${ext}`;
+  const { error: upErr } = await sb.storage.from(BUCKET).upload(path, f, { cacheControl: "31536000", contentType: f.type, upsert: false });
+  if (upErr) return frError(upErr);
+  const url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  const { error } = await sb.from("profiles").update({ avatar_url: url, avatar_path: path }).eq("id", uid);
+  if (error) { await sb.storage.from(BUCKET).remove([path]); return frError(error); }
+  if (oldPath && oldPath !== path) await sb.storage.from(BUCKET).remove([oldPath]);
+  if (reloadProfileNow) await reloadProfileNow();
+  return "";
+}
+function PhotoNeeded({ auth, compact }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const onFile = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    setBusy(true);
+    setMsg("");
+    const err = await uploadAvatar(auth.user.id, f, auth.profile && auth.profile.avatar_path);
+    setBusy(false);
+    if (err) setMsg(err);
+  };
+  const id = compact ? "pn-file-c" : "pn-file";
+  return h("div", { className: "photo-needed" + (compact ? " photo-needed--compact" : "") },
+    h("div", { className: "photo-needed__icon", "aria-hidden": "true" }, h(Avatar, { p: auth.profile, size: compact ? 44 : 64 })),
+    h("div", null,
+      h("strong", null, "Ajoutez votre photo de profil"),
+      h("p", null, "Elle est obligatoire pour publier, commenter et participer à la discussion. ", PHOTO_ADVICE),
+      h("label", { className: "btn btn--sm", htmlFor: id, style: { marginTop: 4 } }, busy ? "Envoi…" : "Choisir ma photo"),
+      h("input", { id, type: "file", accept: "image/jpeg,image/png,image/webp", onChange: onFile, className: "sr-only", disabled: busy }),
+      msg && h("p", { className: "form-error" }, msg)));
+}
+function PhotoBanner({ auth, route }) {
+  if (!auth.needsPhoto || route.page === "account" || route.page === "login") return null;
+  return h("div", { className: "status-banner status-banner--photo", role: "status" },
+    h("div", { className: "wrap status-banner__inner" },
+      h("div", { className: "status-banner__text" },
+        h("strong", null, "Ajoutez votre photo de profil."),
+        h("span", null, " Elle est obligatoire pour publier, commenter et discuter : un fond uni, le visage bien visible.")),
+      h("a", { href: "#/compte", className: "btn btn--sm status-banner__cta" }, "Ajouter ma photo")));
+}
 function ApprovedGate({ auth, title, back, children, loginText }) {
   if (SB_STATUS !== "ready") return h(Page, { title, back, narrow: true }, h(AccountsOff, null));
   if (!auth.ready) return h(Page, { title, back, narrow: true }, h("p", { className: "muted" }, "Chargement…"));
   if (!auth.user) return h(Page, { title, back, narrow: true }, h(LoginNeeded, { text: loginText || "Connectez-vous avec votre compte étudiant." }));
   if (!auth.profile) return h(Page, { title, back, narrow: true }, h("p", { className: "muted" }, "Chargement…"));
   if (!auth.isApproved) return h(Page, { title, back, narrow: true }, h(PendingNotice, { auth }));
+  if (auth.needsPhoto) return h(Page, { title, back, narrow: true }, h(PhotoNeeded, { auth }));
   return children();
 }
 function Field({ id, label, hint, ...props }) {
@@ -1269,7 +1328,7 @@ function ReportButton({ auth, type, id, authorId }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
   const [error, setError] = useState("");
-  if (SB_STATUS !== "ready" || !auth.user || !auth.isApproved || !authorId || authorId === auth.user.id) return null;
+  if (SB_STATUS !== "ready" || !auth.user || !auth.isApproved || auth.needsPhoto || !authorId || authorId === auth.user.id) return null;
   if (done) return h("p", { className: "report-done", role: "status" }, done);
   if (!open) return h("button", { type: "button", className: "link-btn report-btn", onClick: () => setOpen(true), title: "Signaler ce contenu aux responsables" },
     h("span", { "aria-hidden": "true" }, "⚑ "), "Signaler");
@@ -1346,6 +1405,8 @@ function Comments({ workId, auth }) {
       ? h("p", null, h("a", { href: "#/connexion", className: "link-btn", onClick: rememberReturn }, "Connectez-vous"), " pour commenter.")
       : !auth.isApproved
         ? h("p", { className: "muted" }, "Vous pourrez commenter dès que votre inscription sera validée.")
+        : auth.needsPhoto
+        ? h(PhotoNeeded, { auth, compact: true })
         : h("form", { className: "form", onSubmit: submit, style: { maxWidth: "none" } },
             h("label", { htmlFor: "comment" }, "Votre commentaire"),
             h("textarea", { id: "comment", rows: 3, maxLength: 2000, value: text, onChange: (e) => setText(e.target.value) }),
@@ -1703,6 +1764,18 @@ function TopicPage({ topicId, auth }) {
 function LoginPage({ auth, departments }) {
   const [mode, setMode] = useState("login");
   const [form, setForm] = useState({ name: "", department: "", promotion: "", email: "", password: "", confirm: "", charter: false });
+  const [photo, setPhoto] = useState(null);
+  const [photoUrl, setPhotoUrl] = useState("");
+  const pickPhoto = (e) => {
+    const f = e.target.files && e.target.files[0];
+    setError("");
+    if (!f) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { setError("Choisissez une photo JPG, PNG ou WebP."); return; }
+    if (f.size > 5 * 1024 * 1024) { setError("La photo dépasse 5 Mo. Choisissez-en une plus légère."); return; }
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhoto(f);
+    setPhotoUrl(URL.createObjectURL(f));
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(START_AUTH_ERROR ? "Le lien utilisé n'est plus valable (déjà utilisé ou expiré). Connectez-vous, ou demandez un nouveau lien." : "");
   const [info, setInfo] = useState("");
@@ -1719,6 +1792,7 @@ function LoginPage({ auth, departments }) {
       const name = form.name.trim();
       if (name.length < 2 || name.length > 60) { setError("Indiquez votre nom complet (2 à 60 caractères)."); return; }
       if (!form.department) { setError("Choisissez votre département."); return; }
+      if (!photo) { setError("Ajoutez votre photo de profil : fond uni, visage bien visible."); return; }
       if (!form.charter) { setError("Lisez et acceptez la charte d'utilisation pour vous inscrire."); return; }
       if (form.password.length < 8) { setError("Le mot de passe doit faire au moins 8 caractères."); return; }
       if (form.password !== form.confirm) { setError("Les deux mots de passe ne sont pas identiques."); return; }
@@ -1729,8 +1803,9 @@ function LoginPage({ auth, departments }) {
       setBusy(false);
       if (err) { setError(frError(err)); return; }
       if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { setError(frError("already registered")); return; }
+      if (data.session && data.user) await uploadAvatar(data.user.id, photo, null);
       if (!data.session) {
-        setInfo(`Inscription enregistrée. Un e-mail de confirmation a été envoyé à ${email} : cliquez sur le lien qu'il contient, puis connectez-vous. Un administrateur devra ensuite valider votre inscription.`);
+        setInfo(`Inscription enregistrée. Un e-mail de confirmation a été envoyé à ${email} : cliquez sur le lien qu'il contient, puis connectez-vous et ajoutez votre photo dans « Mon compte ». Un administrateur devra ensuite valider votre inscription.`);
         setForm({ ...form, password: "", confirm: "" });
         setMode("login");
       }
@@ -1767,6 +1842,14 @@ function LoginPage({ auth, departments }) {
           departments.some((d) => !SECTIONS.includes(d.section)) && h("optgroup", { label: "Autres" },
             departments.filter((d) => !SECTIONS.includes(d.section)).map((d) => h("option", { key: d.id, value: d.id }, d.name)))),
         h("span", { className: "hint" }, "Votre inscription sera validée par les responsables de ce département.")),
+      mode === "signup" && h(React.Fragment, null,
+        h("label", { htmlFor: "a-photo" }, "Photo de profil"),
+        h("div", { className: "avatar-edit" },
+          photoUrl ? h("img", { src: photoUrl, alt: "Votre photo", className: "avatar", style: { width: 72, height: 72 } }) : h("span", { className: "avatar avatar--initials", style: { width: 72, height: 72, fontSize: 26 }, "aria-hidden": "true" }, "?"),
+          h("div", null,
+            h("label", { className: "btn btn--ghost btn--sm", htmlFor: "a-photo", style: { marginTop: 0 } }, photo ? "Changer la photo" : "Choisir une photo"),
+            h("input", { id: "a-photo", type: "file", accept: "image/jpeg,image/png,image/webp", onChange: pickPhoto, className: "sr-only" }),
+            h("p", { className: "hint", style: { margin: "6px 0 0" } }, "Obligatoire. ", PHOTO_ADVICE, " JPG, PNG ou WebP, 5 Mo maximum. Elle aide les responsables à vérifier votre inscription.")))),
       mode === "signup" && h(Field, { id: "a-promo", label: "Promotion (facultatif)", value: form.promotion, onChange: set("promotion"), maxLength: 80, placeholder: "ex. G2", hint: "Aide les responsables à vérifier votre inscription." }),
       h(Field, { id: "a-email", label: "Adresse e-mail", type: "email", value: form.email, onChange: set("email"), required: true, autoComplete: "email" }),
       mode !== "forgot" && h(Field, {
@@ -1825,20 +1908,10 @@ function ProfileCard({ auth }) {
     e.target.value = "";
     setMsg("");
     if (!f) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { setMsg("Choisissez une image JPG, PNG ou WebP."); return; }
-    if (f.size > 2 * 1024 * 1024) { setMsg("La photo dépasse 2 Mo. Choisissez-en une plus légère."); return; }
     setBusy(true);
-    const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[f.type];
-    const path = `${auth.user.id}/avatar-${Date.now()}.${ext}`;
-    const { error: upErr } = await sb.storage.from(BUCKET).upload(path, f, { cacheControl: "31536000", contentType: f.type, upsert: false });
-    if (upErr) { setBusy(false); setMsg(frError(upErr)); return; }
-    const url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-    const { error } = await sb.from("profiles").update({ avatar_url: url, avatar_path: path }).eq("id", auth.user.id);
-    if (error) { await sb.storage.from(BUCKET).remove([path]); setBusy(false); setMsg(frError(error)); return; }
-    if (p.avatar_path && p.avatar_path !== path) await sb.storage.from(BUCKET).remove([p.avatar_path]);
-    await auth.reloadProfile();
+    const err = await uploadAvatar(auth.user.id, f, p.avatar_path);
     setBusy(false);
-    setMsg("Photo enregistrée.");
+    setMsg(err || "Photo enregistrée.");
   };
   const removePhoto = async () => {
     setBusy(true);
@@ -1864,8 +1937,8 @@ function ProfileCard({ auth }) {
       h("div", null,
         h("label", { className: "btn btn--ghost btn--sm", htmlFor: "p-avatar", style: { marginTop: 0 } }, p.avatar_url ? "Changer la photo" : "Ajouter une photo"),
         h("input", { id: "p-avatar", type: "file", accept: "image/jpeg,image/png,image/webp", onChange: onFile, className: "sr-only" }),
-        p.avatar_url && h("button", { type: "button", className: "link-btn", style: { marginLeft: 12 }, onClick: removePhoto, disabled: busy }, "Retirer"),
-        h("p", { className: "hint", style: { margin: "6px 0 0" } }, "JPG, PNG ou WebP, 2 Mo maximum."))),
+        p.avatar_url && p.role !== "student" && h("button", { type: "button", className: "link-btn", style: { marginLeft: 12 }, onClick: removePhoto, disabled: busy }, "Retirer"),
+        h("p", { className: "hint", style: { margin: "6px 0 0" } }, p.role === "student" ? "Obligatoire. " : "", PHOTO_ADVICE, " JPG, PNG ou WebP, 5 Mo maximum."))),
     h("label", { htmlFor: "p-bio" }, "Biographie"),
     h("textarea", { id: "p-bio", rows: 5, maxLength: 600, value: bio, onChange: (e) => setBio(e.target.value), placeholder: "Votre parcours, vos techniques, ce qui vous inspire…" }),
     h("span", { className: "hint" }, `${bio.length} / 600 caractères. Visible sur votre page, par tous les visiteurs.`),
@@ -1887,17 +1960,31 @@ function CharterNotice({ auth }) {
     h("button", { className: "btn btn--sm", style: { marginTop: 10 }, onClick: accept, disabled: busy }, "J'ai lu et j'accepte la charte"));
 }
 function DeleteMyAccount({ auth }) {
+  const [open, setOpen] = useState(false);
+  const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const del = async () => {
-    const typed = window.prompt("Supprimer définitivement votre compte ? Vos œuvres, photos, commentaires et messages seront effacés, et on ne peut pas revenir en arrière.\n\nPour confirmer, tapez SUPPRIMER :");
-    if (typed === null) return;
-    if (typed.trim().toUpperCase() !== "SUPPRIMER") { setError("Suppression annulée : il fallait taper SUPPRIMER."); return; }
+  const missing = (e) => /schema cache|Could not find|does not exist|function/i.test((e && e.message) || "") && !/permission|essais/i.test((e && e.message) || "");
+  const del = async (e) => {
+    e.preventDefault();
+    if (!pw) { setError("Tapez votre mot de passe."); return; }
     setBusy(true);
     setError("");
+    // 1. La base vérifie le mot de passe (sql-ajout-photo-motdepasse.sql)
+    let check = await sb.rpc("check_my_password", { p_password: pw });
+    let newDb = true;
+    if (check.error && missing(check.error)) {
+      newDb = false; // script pas encore lancé : vérification par une connexion
+      const r = await sb.auth.signInWithPassword({ email: auth.user.email, password: pw });
+      check = { data: !r.error, error: null };
+    }
+    if (check.error) { setBusy(false); setError(frError(check.error).replace("Une erreur est survenue : ", "")); return; }
+    if (check.data !== true) { setBusy(false); setError("Mot de passe incorrect."); return; }
+    if (!window.confirm("Dernière confirmation : supprimer définitivement votre compte ? On ne peut pas revenir en arrière.")) { setBusy(false); return; }
     await removeUserFiles(auth.user.id);
-    const { error: e } = await sb.rpc("delete_my_account");
-    if (e) { setBusy(false); setError(frError(e)); return; }
+    const res = newDb ? await sb.rpc("delete_my_account", { p_password: pw }) : await sb.rpc("delete_my_account");
+    if (res.error) { setBusy(false); setError(frError(res.error)); return; }
+    if (newDb && res.data === false) { setBusy(false); setError("Mot de passe incorrect."); return; }
     try { await sb.auth.signOut(); } catch (x) {}
     setBusy(false);
     window.alert("Votre compte a été supprimé.");
@@ -1906,8 +1993,14 @@ function DeleteMyAccount({ auth }) {
   return h("div", { className: "panel panel--danger" },
     h("h2", { className: "panel__title" }, "Supprimer mon compte"),
     h("p", { className: "muted", style: { marginTop: 0 } }, "Votre compte, vos œuvres, vos photos, vos commentaires et vos messages seront effacés définitivement."),
-    h("button", { className: "btn btn--danger btn--sm", onClick: del, disabled: busy }, busy ? "Suppression…" : "Supprimer mon compte"),
-    error && h("p", { className: "form-error" }, error));
+    !open
+      ? h("button", { className: "btn btn--danger btn--sm", onClick: () => setOpen(true) }, "Supprimer mon compte")
+      : h("form", { className: "form", onSubmit: del, style: { maxWidth: 420 } },
+          h(Field, { id: "del-pw", label: "Pour confirmer, tapez votre mot de passe", type: "password", value: pw, onChange: (e) => setPw(e.target.value), autoComplete: "current-password", required: true }),
+          h("div", { className: "btn-row" },
+            h("button", { type: "submit", className: "btn btn--danger btn--sm", disabled: busy || !pw }, busy ? "Vérification…" : "Supprimer définitivement"),
+            h("button", { type: "button", className: "btn btn--ghost btn--sm", onClick: () => { setOpen(false); setPw(""); setError(""); } }, "Annuler"))),
+    error && h("p", { className: "form-error", role: "alert" }, error));
 }
 function AccountPage({ auth, store, departments }) {
   const [form, setForm] = useState({ full_name: "", promotion: "" });
@@ -2112,7 +2205,14 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
     const { data, error: e } = await sb.rpc("admin_list_members");
     if (e) { setError(frError(e)); setMembers([]); return; }
     setError("");
-    setMembers(data || []);
+    const list = data || [];
+    // Photos de profil (pour vérifier les inscriptions)
+    if (list.length) {
+      const { data: pics } = await sb.from("profiles").select("*").in("id", list.map((m) => m.id));
+      const byId = Object.fromEntries((pics || []).map((x) => [x.id, x]));
+      list.forEach((m) => { if (byId[m.id]) { m.avatar_url = byId[m.id].avatar_url || null; m.has_photo_col = "avatar_url" in byId[m.id]; } });
+    }
+    setMembers(list);
   }, []);
   const isManager = auth.isManager;
   useEffect(() => { if (isManager) load(); }, [isManager, load]);
@@ -2172,8 +2272,10 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   const pending = (members || []).filter((m) => m.status === "pending");
   const tabs = [["inscriptions", `Inscriptions en attente${members ? ` (${pending.length})` : ""}`], ["membres", auth.isAdmin ? "Tous les comptes" : "Étudiants du département"], ["oeuvres", "Œuvres"], ["signalements", `Signalements${reportCount ? ` (${reportCount})` : ""}`]];
   const memberRow = (m) => h("div", { key: m.id, className: "row" },
+    h(Avatar, { p: m, size: 48 }),
     h("div", { className: "row__main" },
-      h("div", { className: "row__title" }, m.full_name, h(StatusBadge, { profile: m })),
+      h("div", { className: "row__title" }, m.full_name, h(StatusBadge, { profile: m }),
+        m.has_photo_col && m.role === "student" && !m.avatar_url && h("span", { className: "badge badge--pending" }, "Sans photo")),
       h("div", { className: "row__sub" },
         m.department ? depName(departments, m.department) : "Sans département",
         m.promotion ? ` · ${m.promotion}` : "", " · ", m.email, ` · inscrit le ${formatDate(m.created_at)}`,
@@ -2433,12 +2535,16 @@ function useAuth() {
     setProfile(null);
     go("#/");
   };
+  reloadProfileNow = loadProfile;
   const isAdmin = !!(profile && profile.role === "admin");
   const isStaff = !!(profile && profile.role === "staff");
+  // Étudiant sans photo (seulement si la base a la colonne de la photo)
+  const needsPhoto = !!(profile && profile.role === "student" && "avatar_url" in profile && !profile.avatar_url);
   return {
     ready, user, profile, isAdmin, isStaff,
     isManager: isAdmin || isStaff,
     isApproved: !!(profile && (effStatus(profile) === "approved" || isAdmin || isStaff)),
+    needsPhoto,
     recovery: recovery && !!user,
     endRecovery: () => setRecovery(false),
     reloadProfile: loadProfile,
@@ -2542,6 +2648,7 @@ function App() {
   return h("div", { className: "app-shell" },
     h(Header, { route, auth, pendingCount: pendingCount + reportCount, newCounts, actuNew }),
     h(StatusBanner, { notice: statusNotice }),
+    h(PhotoBanner, { auth, route }),
     page,
     h(Footer, null));
 }
