@@ -804,6 +804,7 @@ function frError(err) {
   if (/already registered|already been registered|already exists/i.test(m)) return "Un compte existe déjà avec cette adresse. Connectez-vous, ou utilisez « Mot de passe oublié ».";
   if (/Password should be at least|weak password|password is too weak/i.test(m)) return "Ce mot de passe est trop faible. Choisissez-en un plus long (8 caractères minimum), avec des lettres et des chiffres.";
   if (/same.*password|different from the old/i.test(m)) return "Le nouveau mot de passe doit être différent de l'ancien.";
+  if (/Error sending (recovery|confirmation|magic link|invite|email change)? ?email/i.test(m)) return "L'e-mail n'a pas pu partir : l'envoi d'e-mails du site est mal réglé. Prévenez l'administrateur.";
   if (/not authorized|Email address not authorized/i.test(m)) return "L'envoi d'e-mails n'est pas encore réglé sur le site. Prévenez l'administrateur.";
   if (/current password|current_password/i.test(m)) return "Mot de passe actuel incorrect.";
   if (/email rate limit|over_email_send_rate/i.test(m)) return "Trop d'e-mails envoyés en peu de temps. Réessayez dans une heure.";
@@ -1988,15 +1989,19 @@ async function verifyCurrentPassword(email, pw) {
 // Lien « Mot de passe oublié ? » pour une personne connectée
 function ForgotPasswordLink({ email, after }) {
   const [state, setState] = useState("");
+  const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const send = async () => {
     setBusy(true);
     const { error } = await sb.auth.resetPasswordForEmail(email, SITE_BASE ? { redirectTo: SITE_BASE + "?reset=1" } : undefined);
     setBusy(false);
-    setState(error ? frError(error) : `Un e-mail vient d'être envoyé à ${email}. Ouvrez le lien qu'il contient pour choisir un nouveau mot de passe${after ? `, puis ${after}` : ""}. Pensez à regarder dans les courriers indésirables.`);
+    if (error) { setErr(/sending recovery email|sending.*email|smtp/i.test(error.message || "") ? "L'e-mail n'a pas pu partir : l'envoi d'e-mails du site est mal réglé. Prévenez l'administrateur." : frError(error)); return; }
+    setErr("");
+    setState(`Un e-mail vient d'être envoyé à ${email}. Ouvrez le lien qu'il contient pour choisir un nouveau mot de passe${after ? `, puis ${after}` : ""}. Pensez à regarder dans les courriers indésirables.`);
   };
-  return h("p", { className: "hint", style: { marginTop: 10 } },
-    state || h("button", { type: "button", className: "link-btn", onClick: send, disabled: busy }, busy ? "Envoi…" : "Mot de passe oublié ?"));
+  return h("div", { style: { marginTop: 10 } },
+    state ? h("p", { className: "hint" }, state) : h("button", { type: "button", className: "link-btn", onClick: send, disabled: busy }, busy ? "Envoi…" : "Mot de passe oublié ?"),
+    err && h("p", { className: "form-error" }, err));
 }
 function PasswordForm({ recovery, onDone, email }) {
   const [current, setCurrent] = useState("");
@@ -2554,15 +2559,26 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
       list.forEach((m) => { if (byId[m.id]) { m.avatar_url = byId[m.id].avatar_url || null; m.has_photo_col = "avatar_url" in byId[m.id]; } });
     }
     setMembers(list);
-    const nr = await sb.from("name_requests").select("*").neq("user_id", auth.user ? auth.user.id : "").order("created_at", { ascending: true });
-    setNameReqs(nr.error ? (/name_requests|schema cache|does not exist|Could not find/i.test(nr.error.message || "") ? "missing" : []) : (nr.data || []));
+    const me = auth.user ? auth.user.id : null;
+    const nr = await sb.from("name_requests").select("*").order("created_at", { ascending: true });
+    if (nr.error) console.warn("Demandes de nom :", nr.error.message);
+    setNameReqs(nr.error ? (/name_requests|schema cache|does not exist|Could not find/i.test(nr.error.message || "") ? "missing" : []) : (nr.data || []).filter((r) => r.user_id !== me));
     if (auth.isAdmin) {
       const ap = await sb.from("appeals").select("*").order("created_at", { ascending: false }).limit(200);
       setAppeals(ap.error ? "missing" : (ap.data || []));
     }
   }, [auth.user && auth.user.id, auth.isAdmin]);
   const isManager = auth.isManager;
-  useEffect(() => { if (isManager) load(); }, [isManager, load]);
+  // Rechargé à chaque changement d'onglet, au retour sur la page et toutes les 30 secondes,
+  // pour voir les nouvelles demandes sans recharger le site
+  useEffect(() => {
+    if (!isManager) return;
+    load();
+    const t = setInterval(load, 30000);
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+    return () => { clearInterval(t); window.removeEventListener("focus", onFocus); };
+  }, [isManager, load, tab]);
   const title = auth.isStaff ? "Gestion du département" : "Espace admin";
   if (SB_STATUS !== "ready") return h(Page, { title, narrow: true }, h(AccountsOff, null));
   if (!auth.ready || (auth.user && !auth.profile)) return h(Page, { title, narrow: true }, h("p", { className: "muted" }, "Chargement…"));
@@ -2923,9 +2939,10 @@ function usePendingCount(isAdmin, uid) {
     if (!isAdmin) { setN(0); return; }
     const { count } = await sb.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending");
     // Demandes de changement de nom (sql-ajout-nom.sql)
-    const names = await sb.from("name_requests").select("user_id", { count: "exact", head: true }).neq("user_id", uid || "");
-    const apps = await sb.from("appeals").select("id", { count: "exact", head: true }).eq("status", "open").neq("user_id", uid || "");
-    setN((count || 0) + (names.error ? 0 : names.count || 0) + (apps.error ? 0 : apps.count || 0));
+    const names = await sb.from("name_requests").select("user_id");
+    const apps = await sb.from("appeals").select("id, user_id").eq("status", "open");
+    const others = (r) => r.user_id !== uid;
+    setN((count || 0) + (names.error ? 0 : (names.data || []).filter(others).length) + (apps.error ? 0 : (apps.data || []).filter(others).length));
   }, [isAdmin, uid]);
   useEffect(() => {
     load();
