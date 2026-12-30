@@ -979,7 +979,7 @@ function AppealBox({ auth }) {
 function PendingNotice({ auth }) {
   if (!auth.profile) return h("p", { className: "muted" }, "Chargement…");
   if (auth.isSiteAdmin) return h(Notice, null, "Compte administrateur du site : vous pouvez voir les œuvres et la Discussion, mais pas publier, commenter ni écrire. Votre espace est dans Menu > Espace site.");
-  if (auth.isJuryAccount) return h(Notice, null, "Compte du Bureau du jury : vous pouvez voir les œuvres et la Discussion, mais pas publier, commenter ni écrire. Votre espace est dans Menu > Bureau du jury.");
+  if (auth.isJuryAccount) return h(Notice, null, "Compte du Bureau du jury : vous voyez les œuvres et les actualités, vous pouvez commenter les œuvres, et vous traitez les recours dans Menu > Bureau du jury. Les espaces réservés aux étudiants (publication, Discussion, résultats, horaires) ne vous concernent pas.");
   if (auth.profile.alumni && auth.profile.alumni.status === "archived") {
     return h(Notice, null, `Vous êtes ancien étudiant (${auth.profile.alumni.label}). Vos œuvres ont été archivées${auth.profile.alumni.archived_at ? " le " + formatDate(auth.profile.alumni.archived_at) : ""} : vous pouvez toujours vous connecter et voir le site, mais plus publier, commenter ni discuter.`);
   }
@@ -1170,7 +1170,7 @@ function ApprovedGate({ auth, title, back, children, loginText, readOnly }) {
   if (!auth.ready) return h(Page, { title, back, narrow: true }, h("p", { className: "muted" }, "Chargement…"));
   if (!auth.user) return h(Page, { title, back, narrow: true }, h(LoginNeeded, { text: loginText || "Connectez-vous avec votre compte étudiant." }));
   if (!auth.profile) return h(Page, { title, back, narrow: true }, h("p", { className: "muted" }, "Chargement…"));
-  if (readOnly && auth.isReader) return children();
+  if (readOnly && auth.isSiteAdmin) return children();
   if (!auth.isApproved) return h(Page, { title, back, narrow: true }, h(PendingNotice, { auth }));
   if (auth.needsPhoto) return h(Page, { title, back, narrow: true }, h(PhotoNeeded, { auth }));
   return children();
@@ -1232,8 +1232,8 @@ function Header({ route, auth, pendingCount, newCounts, actuNew, resultsNew, not
     { href: routes.home(), label: "Accueil", active: homeActive },
     { href: "#/actualites", label: "Actualités", active: /^actu/.test(route.page), count: /^actu/.test(route.page) ? 0 : actuNew },
     { href: "#/nouveautes", label: "Nouvelles œuvres", active: route.page === "news", count: totalNew },
-    { href: "#/discussion", label: "Discussion", active: forumActive }
-  ];
+    !auth.isJuryAccount && { href: "#/discussion", label: "Discussion", active: forumActive }
+  ].filter(Boolean);
   return h("header", null,
     h("div", { className: "topbar" },
       h("div", { className: "wrap topbar__inner" },
@@ -1786,8 +1786,8 @@ function Comments({ workId, auth, archived }) {
             h("label", { htmlFor: "comment" }, "Votre commentaire"),
             h("textarea", { id: "comment", rows: 3, maxLength: 1000, value: text, onChange: (e) => setText(e.target.value) }),
             h("button", { type: "submit", className: "btn btn--sm", disabled: busy || !text.trim() }, busy ? "Envoi…" : "Envoyer le commentaire")))
-      : !auth.isApproved
-        ? h("p", { className: "muted" }, auth.isSiteAdmin ? "Lecture seule : le compte administrateur du site ne commente pas." : auth.isJuryAccount ? "Lecture seule : le compte du Bureau du jury ne commente pas." : "Vous pourrez commenter dès que votre inscription sera validée.")
+      : !(auth.isApproved || auth.isJury)
+        ? h("p", { className: "muted" }, auth.isSiteAdmin ? "Lecture seule : le compte administrateur du site ne commente pas." : auth.isJuryAccount ? "Votre compte du Bureau du jury ne peut pas commenter pour l'instant." : "Vous pourrez commenter dès que votre inscription sera validée.")
         : auth.needsPhoto
         ? h(PhotoNeeded, { auth, compact: true })
         : h("form", { className: "form", onSubmit: submit, style: { maxWidth: "none" } },
@@ -2209,7 +2209,7 @@ function ForumPage({ auth }) {
     setError("");
     setTopics(data || []);
   }, []);
-  const approved = auth.isApproved || auth.isReader;
+  const approved = auth.isApproved || auth.isSiteAdmin;
   useEffect(() => { if (approved) load(); }, [approved, load]);
   return h(ApprovedGate, { auth, readOnly: true, title: "Discussion entre étudiants", loginText: "L'espace de discussion est réservé aux étudiants inscrits. Connectez-vous, ou inscrivez-vous : un administrateur validera votre compte." }, () => {
     const submit = async (e) => {
@@ -2225,7 +2225,7 @@ function ForumPage({ auth }) {
       go(`#/discussion/${data.id}`);
     };
     return h(Page, { title: "Discussion entre étudiants" },
-      h("p", { className: "muted", style: { marginTop: -8 } }, auth.isReader ? `Lecture seule : le compte ${auth.isSiteAdmin ? "administrateur du site" : "du Bureau du jury"} voit les discussions sans pouvoir écrire.` : "Posez vos questions, partagez une exposition, cherchez du matériel ou un avis sur votre travail. Seuls les étudiants validés voient cet espace."),
+      h("p", { className: "muted", style: { marginTop: -8 } }, auth.isSiteAdmin ? "Lecture seule : le compte administrateur du site voit les discussions sans pouvoir écrire." : "Posez vos questions, partagez une exposition, cherchez du matériel ou un avis sur votre travail. Seuls les étudiants validés voient cet espace."),
       auth.isApproved && h("div", { className: "btn-row", style: { margin: "12px 0 20px" } },
         h("button", { className: "btn", onClick: () => setShowForm(!showForm), "aria-expanded": showForm }, showForm ? "Fermer" : "+ Nouveau sujet")),
       auth.isApproved && showForm && h("form", { className: "form panel", onSubmit: submit, style: { maxWidth: "none" } },
@@ -2247,7 +2247,7 @@ function TopicPage({ topicId, auth }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const approved = auth.isApproved || auth.isReader;
+  const approved = auth.isApproved || auth.isSiteAdmin;
   const load = useCallback(async () => {
     const [t, p] = await Promise.all([
       sb.from("topics").select("id, title, body, created_at, user_id, profiles(full_name, role, department)").eq("id", topicId).maybeSingle(),
@@ -2547,7 +2547,7 @@ function ProfileCard({ auth }) {
     setMsg(error ? frError(error) : "Biographie enregistrée.");
   };
   return h("form", { className: "form panel", onSubmit: saveBio, style: { maxWidth: "none" } },
-    h("h2", { className: "panel__title" }, p.role === "siteadmin" ? "Ma photo" : "Ma photo et ma biographie"),
+    h("h2", { className: "panel__title" }, p.role === "siteadmin" || p.role === "jury" ? "Ma photo" : "Ma photo et ma biographie"),
     h("div", { className: "avatar-edit" },
       h(Avatar, { p, size: 88 }),
       h("div", null,
@@ -2558,7 +2558,7 @@ function ProfileCard({ auth }) {
         p.role === "student" && p.avatar_url
           ? h("p", { className: "hint", style: { margin: 0 } }, "Votre photo reste la même toute l'année académique. Vous en choisirez une nouvelle à votre inscription de l'année prochaine.")
           : h("p", { className: "hint", style: { margin: "6px 0 0" } }, p.role === "student" ? "Obligatoire. Elle restera la même toute l'année : choisissez-la avec soin. " : "", PHOTO_ADVICE, " JPG, PNG ou WebP, allégée automatiquement."))),
-    p.role !== "siteadmin" && h(React.Fragment, null,
+    p.role !== "siteadmin" && p.role !== "jury" && h(React.Fragment, null,
       h("label", { htmlFor: "p-bio" }, "Biographie"),
       h("textarea", { id: "p-bio", rows: 5, maxLength: 600, value: bio, onChange: (e) => setBio(e.target.value), placeholder: "Votre parcours, vos techniques, ce qui vous inspire…" }),
       h("span", { className: "hint" }, `${bio.length} / 600 caractères. Visible sur votre page, par tous les visiteurs.`),
