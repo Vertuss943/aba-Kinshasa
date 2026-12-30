@@ -1075,6 +1075,31 @@ async function uploadAvatar(uid, f, oldPath) {
   if (reloadProfileNow) await reloadProfileNow();
   return "";
 }
+// Photo choisie à l'inscription : tant que l'e-mail n'est pas confirmé, on ne peut pas
+// l'envoyer ; elle est gardée sur l'appareil (réduite) et envoyée à la première connexion.
+const SIGNUP_PHOTO_KEY = "aba-photo-inscription";
+async function keepSignupPhoto(email, f) {
+  try {
+    const small = await shrinkImage(f, SHRINK_AVATAR);
+    const data = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(small); });
+    localStorage.setItem(SIGNUP_PHOTO_KEY, JSON.stringify({ email: email.toLowerCase(), type: small.type, data, at: Date.now() }));
+    return true;
+  } catch (e) { return false; }
+}
+async function sendSignupPhoto(user) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SIGNUP_PHOTO_KEY) || "null"); } catch (e) { saved = null; }
+  if (!saved || !user || !user.email || saved.email !== user.email.toLowerCase()) return false;
+  try {
+    const bin = atob(String(saved.data).split(",")[1] || "");
+    const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: saved.type });
+    const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[saved.type] || "jpg";
+    const msg = await uploadAvatar(user.id, new File([blob], "photo." + ext, { type: saved.type }), null);
+    if (!msg) localStorage.removeItem(SIGNUP_PHOTO_KEY);
+    return !msg;
+  } catch (e) { return false; }
+}
 function PhotoNeeded({ auth, compact }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -2337,7 +2362,8 @@ function LoginPage({ auth, departments }) {
       if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { setError(frError("already registered")); return; }
       if (data.session && data.user) await uploadAvatar(data.user.id, photo, null);
       if (!data.session) {
-        setInfo(`Inscription enregistrée. Un e-mail de confirmation a été envoyé à ${email} : cliquez sur le lien qu'il contient, puis connectez-vous et ajoutez votre photo dans « Mon compte ». Un administrateur devra ensuite valider votre inscription.`);
+        const kept = await keepSignupPhoto(email, photo);
+        setInfo(`Inscription enregistrée. Un e-mail de confirmation a été envoyé à ${email} : cliquez sur le lien qu'il contient, puis connectez-vous.${kept ? " Votre photo sera ajoutée toute seule à votre première connexion sur cet appareil." : " Ajoutez ensuite votre photo dans « Mon compte »."} Un administrateur devra ensuite valider votre inscription.`);
         setForm({ ...form, password: "", confirm: "" });
         setMode("login");
       }
@@ -2381,7 +2407,8 @@ function LoginPage({ auth, departments }) {
           h("div", null,
             h("label", { className: "btn btn--ghost btn--sm", htmlFor: "a-photo", style: { marginTop: 0 } }, photo ? "Changer la photo" : "Choisir une photo"),
             h("input", { id: "a-photo", type: "file", accept: "image/jpeg,image/png,image/webp", onChange: pickPhoto, className: "sr-only" }),
-            h("p", { className: "hint", style: { margin: "6px 0 0" } }, "Obligatoire. ", PHOTO_ADVICE, " JPG, PNG ou WebP, allégée automatiquement. Elle aide les responsables à vérifier votre inscription.")))),
+            h("p", { className: "hint", style: { margin: "6px 0 0" } }, "Obligatoire. ", PHOTO_ADVICE, " JPG, PNG ou WebP, allégée automatiquement. Elle aide les responsables à vérifier votre inscription."),
+            h("p", { className: "hint photo-lock", style: { margin: "6px 0 0" } }, h("strong", null, "Attention : cette photo restera la même toute l'année académique."), " Une fois votre compte créé, vous ne pourrez plus la changer. Choisissez-la avec soin.")))),
       mode === "signup" && h("div", { className: "field" },
         h("label", { htmlFor: "a-promo" }, "Promotion"),
         h("select", { id: "a-promo", value: form.promotion, onChange: set("promotion"), required: true },
@@ -2514,18 +2541,22 @@ function ProfileCard({ auth }) {
     setMsg(error ? frError(error) : "Biographie enregistrée.");
   };
   return h("form", { className: "form panel", onSubmit: saveBio, style: { maxWidth: "none" } },
-    h("h2", { className: "panel__title" }, "Ma photo et ma biographie"),
+    h("h2", { className: "panel__title" }, p.role === "siteadmin" ? "Ma photo" : "Ma photo et ma biographie"),
     h("div", { className: "avatar-edit" },
       h(Avatar, { p, size: 88 }),
       h("div", null,
-        h("label", { className: "btn btn--ghost btn--sm", htmlFor: "p-avatar", style: { marginTop: 0 } }, p.avatar_url ? "Changer la photo" : "Ajouter une photo"),
-        h("input", { id: "p-avatar", type: "file", accept: "image/jpeg,image/png,image/webp", onChange: onFile, className: "sr-only" }),
+        !(p.role === "student" && p.avatar_url) && h(React.Fragment, null,
+          h("label", { className: "btn btn--ghost btn--sm", htmlFor: "p-avatar", style: { marginTop: 0 } }, p.avatar_url ? "Changer la photo" : "Ajouter une photo"),
+          h("input", { id: "p-avatar", type: "file", accept: "image/jpeg,image/png,image/webp", onChange: onFile, className: "sr-only" })),
         p.avatar_url && p.role !== "student" && h("button", { type: "button", className: "link-btn", style: { marginLeft: 12 }, onClick: removePhoto, disabled: busy }, "Retirer"),
-        h("p", { className: "hint", style: { margin: "6px 0 0" } }, p.role === "student" ? "Obligatoire. " : "", PHOTO_ADVICE, " JPG, PNG ou WebP, allégée automatiquement."))),
-    h("label", { htmlFor: "p-bio" }, "Biographie"),
-    h("textarea", { id: "p-bio", rows: 5, maxLength: 600, value: bio, onChange: (e) => setBio(e.target.value), placeholder: "Votre parcours, vos techniques, ce qui vous inspire…" }),
-    h("span", { className: "hint" }, `${bio.length} / 600 caractères. Visible sur votre page, par tous les visiteurs.`),
-    h("button", { type: "submit", className: "btn btn--sm", disabled: busy }, busy ? "Enregistrement…" : "Enregistrer la biographie"),
+        p.role === "student" && p.avatar_url
+          ? h("p", { className: "hint", style: { margin: 0 } }, "Votre photo reste la même toute l'année académique. Vous en choisirez une nouvelle à votre inscription de l'année prochaine.")
+          : h("p", { className: "hint", style: { margin: "6px 0 0" } }, p.role === "student" ? "Obligatoire. Elle restera la même toute l'année : choisissez-la avec soin. " : "", PHOTO_ADVICE, " JPG, PNG ou WebP, allégée automatiquement."))),
+    p.role !== "siteadmin" && h(React.Fragment, null,
+      h("label", { htmlFor: "p-bio" }, "Biographie"),
+      h("textarea", { id: "p-bio", rows: 5, maxLength: 600, value: bio, onChange: (e) => setBio(e.target.value), placeholder: "Votre parcours, vos techniques, ce qui vous inspire…" }),
+      h("span", { className: "hint" }, `${bio.length} / 600 caractères. Visible sur votre page, par tous les visiteurs.`),
+      h("button", { type: "submit", className: "btn btn--sm", disabled: busy }, busy ? "Enregistrement…" : "Enregistrer la biographie")),
     msg && h("p", { className: "hint" }, msg));
 }
 function CharterNotice({ auth }) {
@@ -2631,7 +2662,7 @@ function NameChange({ auth, store }) {
     setMsg(error ? frError(error) : "Demande annulée.");
     load();
   };
-  const direct = auth.isAdmin || req === "missing";
+  const direct = auth.isAdmin || auth.isSiteAdmin || req === "missing";
   return h("div", { className: "name-box" },
     h("p", { className: "name-box__label" }, "Nom complet (signe vos œuvres et messages)"),
     h("p", { className: "name-box__value" }, current),
@@ -2700,7 +2731,7 @@ function AccountPage({ auth, store, departments, notices, reloadNotices }) {
       h(NameChange, { auth, store }),
       auth.profile && auth.profile.role === "student" && h(PromotionChange, { auth })),
     !auth.recovery && h(PasswordForm, { recovery: false, email: auth.user.email }),
-    !auth.isAdmin && h(DeleteMyAccount, { auth }));
+    !auth.isAdmin && !auth.isSiteAdmin && h(DeleteMyAccount, { auth }));
 }
 
 // Contacter un artiste : la demande va à son département, qui la transmet
@@ -4198,8 +4229,9 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
         (cs.error ? [] : cs.data || []).filter((x) => x.carried_from && !x.cancelled).forEach((x) => { const m = list.find((y) => y.id === x.user_id); if (m) (m.carried = m.carried || []).push(x); });
       }
     }
-    setMembers(list);
     const me = auth.user ? auth.user.id : null;
+    // Ni son propre compte ni celui de l'administrateur du site ; les admins généraux en tête
+    setMembers(list.filter((m) => m.id !== me && m.role !== "siteadmin").sort((a, b) => (b.role === "admin") - (a.role === "admin")));
     const nr = await sb.from("name_requests").select("*").order("created_at", { ascending: true });
     if (nr.error) console.warn("Demandes de nom :", nr.error.message);
     setNameReqs(nr.error ? (/name_requests|schema cache|does not exist|Could not find/i.test(nr.error.message || "") ? "missing" : []) : (nr.data || []).filter((r) => r.user_id !== me));
@@ -4283,7 +4315,7 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
     setBusyId(null);
     after(e);
   };
-  const canDeleteAccount = (m) => m.role !== "admin" && (auth.isAdmin || (m.role === "student" && m.department && m.department === myDep));
+  const canDeleteAccount = (m) => m.role !== "admin" && m.role !== "siteadmin" && (auth.isAdmin || (m.role === "student" && m.department && m.department === myDep));
   const pending = (members || []).filter((m) => m.status === "pending");
   const tabs = [["inscriptions", `Inscriptions en attente${members ? ` (${pending.length})` : ""}`], ["membres", auth.isAdmin ? "Tous les comptes" : "Étudiants du département"], ["noms", `Demandes de modification${Array.isArray(nameReqs) && nameReqs.length ? ` (${nameReqs.length})` : ""}`],
     ["visiteurs", `Visiteurs${visitorCount ? ` (${visitorCount})` : ""}`],
@@ -4667,7 +4699,20 @@ function useAuth() {
   const isStaff = !!(profile && profile.role === "staff");
   const isSiteAdmin = !!(profile && profile.role === "siteadmin");
   // Étudiant sans photo (seulement si la base a la colonne de la photo)
-  const needsPhoto = !!(profile && profile.role === "student" && "avatar_url" in profile && !profile.avatar_url);
+  const needsPhoto0 = !!(profile && profile.role === "student" && "avatar_url" in profile && !profile.avatar_url);
+  // Photo choisie à l'inscription et gardée sur cet appareil : envoyée maintenant
+  const [sendingPhoto, setSendingPhoto] = useState(false);
+  const triedPhoto = useRef(null);
+  useEffect(() => {
+    if (!needsPhoto0 || !user || triedPhoto.current === user.id) return;
+    let has = false;
+    try { has = !!localStorage.getItem(SIGNUP_PHOTO_KEY); } catch (e) { has = false; }
+    if (!has) return;
+    triedPhoto.current = user.id;
+    setSendingPhoto(true);
+    sendSignupPhoto(user).finally(() => setSendingPhoto(false));
+  }, [needsPhoto0, user]);
+  const needsPhoto = needsPhoto0 && !sendingPhoto;
   return {
     ready, user, profile, isAdmin, isStaff, isSiteAdmin,
     isManager: isAdmin || isStaff,
