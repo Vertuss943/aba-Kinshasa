@@ -424,6 +424,12 @@ main{flex:1}
 .modal__box{background:#fff;border-radius:14px;padding:18px 18px 14px;max-width:460px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .modal__box textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}
 .notif--new{background:rgba(255,196,0,.12)}
+.notif__quote,.notif__contact,.notif__hint{display:block;margin-top:4px}
+.notif__quote{font-style:italic}
+.notif__contact a{font-weight:600}
+.notif__hint{font-size:13px;color:var(--muted,#667)}
+.contact-history{margin-top:12px}
+.contact-history summary{cursor:pointer;font-weight:600;padding:6px 0}
 </style>
 </head>
 <body>
@@ -617,7 +623,7 @@ const CHARTER = {
       "paras": [
         "Les responsables d'un département (chef de département et secrétaires) appliquent les sanctions aux étudiants de leur département. L'administration générale peut le faire pour tous les étudiants, et c'est elle qui décide des contestations.",
         "Tout membre validé peut signaler une œuvre, un commentaire ou un message de la discussion qui ne respecte pas cette charte, avec le bouton « Signaler ». Seuls les responsables concernés voient le signalement ; la personne signalée ne sait pas qui l'a signalée. Un signalement n'entraîne aucune sanction automatique : un responsable examine d'abord le contenu.",
-        "Les visiteurs sans compte peuvent regarder les œuvres et les actualités. Leurs commentaires n'apparaissent qu'après validation par le département de l'artiste. Ils peuvent aussi écrire au département pour contacter un artiste : leurs coordonnées ne sont vues que par le chef de ce département et l'administration générale, qui transmettent la demande à l'étudiant."
+        "Les visiteurs sans compte peuvent regarder les œuvres et les actualités. Leurs commentaires n'apparaissent qu'après validation par le département de l'artiste. Ils peuvent aussi écrire au département pour contacter un artiste : leurs coordonnées sont vues par le chef de ce département et l'administration générale, qui transmettent la demande à l'étudiant ; l'étudiant reçoit alors le message et les coordonnées, et la suite se fait en dehors du site. Les demandes traitées sont effacées après 30 jours."
       ]
     },
     {
@@ -627,7 +633,7 @@ const CHARTER = {
         "Il peut contester une suspension directement sur le site, une fois, dans les 7 jours. L'administration générale accepte la contestation, et le compte est réactivé tout de suite, ou la rejette. L'étudiant voit la décision et la réponse sur son compte.",
         "Il peut aussi faire un recours sur les résultats publiés pour sa promotion s'il pense qu'ils contiennent une erreur, une fois par fichier, dans les 15 jours après la publication. Quand ces 15 jours sont finis, le chef de son département ou l'administration générale répond à tous les recours sur ce fichier en même temps ; si un recours est accepté, un fichier corrigé remplace l'ancien avant l'envoi des réponses.",
         "Quand un responsable supprime une œuvre ou un commentaire, l'auteur en est averti sur le site, avec le motif. La suppression d'une œuvre peut être contestée une fois, dans les 7 jours ; si la contestation est acceptée, l'œuvre est remise en ligne. La suppression d'un commentaire ne se conteste pas.",
-        "L'auteur d'une œuvre est prévenu sur le site quand quelqu'un la commente. L'étudiant est aussi prévenu quand on répond à ses recours, à ses contestations et à ses demandes de modification, avec la décision et la réponse. Un visiteur qui laisse une adresse e-mail dans une demande de contact reçoit un e-mail quand le département l'a transmise à l'artiste ; son adresse ne sert à rien d'autre."
+        "L'auteur d'une œuvre est prévenu sur le site quand quelqu'un la commente. L'étudiant est aussi prévenu quand on répond à ses recours, à ses contestations et à ses demandes de modification, avec la décision et la réponse. Un visiteur qui laisse une adresse e-mail dans une demande de contact reçoit un e-mail quand le département l'a transmise à l'étudiant ; ses coordonnées ne servent à rien d'autre."
       ]
     },
     {
@@ -2706,11 +2712,11 @@ function ContactArtist({ work }) {
     h("h2", { className: "panel__title" }, "Contacter l'artiste"),
     sent ? h(Notice, { kind: "ok" }, `Merci ! Votre demande a été envoyée au département de ${work.author.full_name}, qui la transmettra à l'artiste.`)
       : !open ? h(React.Fragment, null,
-          h("p", { className: "muted", style: { marginTop: 0 } }, "Une exposition, une commande, un recrutement ? Écrivez au département : il transmettra votre message à l'artiste. Si vous laissez une adresse e-mail, vous recevrez un e-mail quand ce sera fait."),
+          h("p", { className: "muted", style: { marginTop: 0 } }, "Une exposition, une commande, un recrutement ? Écrivez au département : il transmettra votre message et vos coordonnées à l'étudiant, qui vous contactera directement, en dehors du site. Si vous laissez une adresse e-mail, vous recevrez un e-mail quand ce sera fait."),
           h("button", { className: "btn btn--ghost btn--sm", onClick: () => setOpen(true) }, "Écrire au département"))
       : h("form", { className: "form", onSubmit: send, style: { maxWidth: "none" } },
           h(Field, { id: "ct-name", label: "Votre nom *", value: f.name, onChange: set("name"), maxLength: 80 }),
-          h(Field, { id: "ct-contact", label: "Votre e-mail ou téléphone *", value: f.contact, onChange: set("contact"), maxLength: 120, hint: "Seuls le chef du département et l'administration de l'Académie le verront." }),
+          h(Field, { id: "ct-contact", label: "Votre e-mail ou téléphone *", value: f.contact, onChange: set("contact"), maxLength: 120, hint: "Seuls le chef du département, l'administration de l'Académie et l'étudiant concerné (une fois votre demande transmise) le verront." }),
           h(Field, { id: "ct-org", label: "Organisation (facultatif)", value: f.organisation, onChange: set("organisation"), maxLength: 120, placeholder: "galerie, entreprise, festival…" }),
           h("label", { htmlFor: "ct-msg" }, "Votre message *"),
           h("textarea", { id: "ct-msg", rows: 4, maxLength: 2000, value: f.message, onChange: set("message") }),
@@ -2744,7 +2750,21 @@ function VisitorsTab({ auth, onChanged }) {
     if (e) { setError(frError(e)); return; }
     load(); onChanged && onChanged();
   };
-  const stLabel = { new: "Nouvelle", forwarded: "Transmise", closed: "Close" };
+  const stLabel = { new: "Nouvelle", forwarded: "Transmise", closed: "Classée" };
+  const requestRow = (r) => h("div", { key: r.id, className: "row report-row" },
+    h("div", { className: "row__main" },
+      h("div", { className: "row__title" }, r.name, r.organisation ? ` (${r.organisation})` : "", h("span", { className: "badge " + (r.status === "new" ? "badge--pending" : "badge--approved") }, stLabel[r.status])),
+      h("div", { className: "row__sub" }, "Pour l'artiste de « ", r.work_id ? h("a", { href: routes.work(r.work_id) }, r.work_title || "l'œuvre") : (r.work_title || "une œuvre retirée"), " » · ", formatDateTime(r.created_at), r.handled_at && r.status !== "new" ? ` · traitée le ${formatDate(r.handled_at)}` : ""),
+      h("div", { className: "row__sub" }, "Contact : ", h("strong", null, r.contact)),
+      r.status !== "new" && r.email_status && h("div", { className: "row__sub" }, {
+        envoye: "E-mail envoyé au visiteur pour lui dire que sa demande est transmise.",
+        pas_email: "Pas d'e-mail : le visiteur a laissé un numéro de téléphone.",
+        non_configure: "E-mail non envoyé : l'envoi par Brevo n'est pas encore relié (voir le guide).",
+        echec: "L'e-mail au visiteur n'a pas pu partir." }[r.email_status] || ""),
+      h("p", { className: "report-quote" }, r.message)),
+    r.status === "new" && h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
+      h("button", { className: "btn btn--ok btn--sm", onClick: () => mark(r, "forwarded") }, "Transmettre à l'étudiant"),
+      h("button", { className: "btn btn--ghost btn--sm", onClick: () => mark(r, "closed") }, "Classer sans suite"))));
   return h(React.Fragment, null,
     error && h(Notice, { kind: "error" }, error),
     h("h2", { className: "section-title search-group" }, "Commentaires à valider", h("span", { className: "muted" }, ` (${comments.length})`)),
@@ -2757,23 +2777,13 @@ function VisitorsTab({ auth, onChanged }) {
           h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
             h("button", { className: "btn btn--ok btn--sm", onClick: () => moderate(c, true) }, "Publier"),
             h("button", { className: "btn btn--danger btn--sm", onClick: () => moderate(c, false) }, "Refuser")))))),
-    h("h2", { className: "section-title search-group" }, "Demandes de contact", h("span", { className: "muted" }, ` (${requests.filter((r) => r.status === "new").length} nouvelle(s))`)),
-    h("p", { className: "muted" }, "Transmettez chaque demande à l'étudiant concerné (en personne, par téléphone ou par e-mail), puis marquez-la comme transmise. Ne publiez pas ces coordonnées."),
-    requests.length === 0 ? h("p", { className: "muted" }, "Aucune demande de contact.")
-      : h("div", { className: "rows" }, requests.map((r) => h("div", { key: r.id, className: "row report-row" },
-          h("div", { className: "row__main" },
-            h("div", { className: "row__title" }, r.name, r.organisation ? ` (${r.organisation})` : "", h("span", { className: "badge " + (r.status === "new" ? "badge--pending" : "badge--approved") }, stLabel[r.status])),
-            h("div", { className: "row__sub" }, "Pour l'artiste de « ", r.work_id ? h("a", { href: routes.work(r.work_id) }, r.work_title || "l'œuvre") : (r.work_title || "une œuvre retirée"), " » · ", formatDateTime(r.created_at)),
-            h("div", { className: "row__sub" }, "Contact : ", h("strong", null, r.contact)),
-            r.status !== "new" && r.email_status && h("div", { className: "row__sub" }, {
-              envoye: "E-mail envoyé au visiteur pour lui dire que sa demande est transmise.",
-              pas_email: "Pas d'e-mail : le visiteur a laissé un numéro de téléphone.",
-              non_configure: "E-mail non envoyé : l'envoi par Brevo n'est pas encore relié (voir le guide).",
-              echec: "L'e-mail au visiteur n'a pas pu partir." }[r.email_status] || ""),
-            h("p", { className: "report-quote" }, r.message)),
-          h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
-            r.status !== "forwarded" && h("button", { className: "btn btn--ok btn--sm", onClick: () => mark(r, "forwarded") }, "Marquer transmise"),
-            r.status !== "closed" && h("button", { className: "btn btn--ghost btn--sm", onClick: () => mark(r, "closed") }, "Classer")))))));
+    h("h2", { className: "section-title search-group" }, "Demandes de contact", h("span", { className: "muted" }, ` (${requests.filter((r) => r.status === "new").length} en attente)`)),
+    h("p", { className: "muted" }, "« Transmettre à l'étudiant » lui envoie une notification avec le message et les coordonnées du visiteur ; la suite se fait en dehors du site. Les demandes traitées passent dans l'historique, effacé après 30 jours. Ne publiez pas ces coordonnées."),
+    requests.filter((r) => r.status === "new").length === 0 ? h("p", { className: "muted" }, "Aucune demande en attente.")
+      : h("div", { className: "rows" }, requests.filter((r) => r.status === "new").map(requestRow)),
+    requests.some((r) => r.status !== "new") && h("details", { className: "contact-history" },
+      h("summary", null, `Transmises ou classées (${requests.filter((r) => r.status !== "new").length}), effacées après 30 jours`),
+      h("div", { className: "rows" }, requests.filter((r) => r.status !== "new").map(requestRow))));
 }
 // ---------- Notifications (commentaires, demandes de contact transmises) ----------
 function useNotifications(auth, route) {
@@ -2806,9 +2816,14 @@ function NotificationsPage({ auth, list, reload }) {
     work_contest: (n) => h(React.Fragment, null, `Votre contestation de la suppression de « ${n.subject} » a été `, h("strong", null, ok(n, true)), n.decision === "accepted" ? " : l'œuvre est de nouveau en ligne." : ".", answer(n)),
     change_request: (n) => h(React.Fragment, null, `Votre demande de modification (${n.subject}) a été `, h("strong", null, n.decision === "accepted" ? "acceptée" : "refusée"), "."),
   };
-  const hrefOf = (n) => n.kind === "result_appeal" ? "#/resultats" : n.kind === "change_request" ? "#/compte" : n.work_id ? routes.work(n.work_id) : null;
+  const hrefOf = (n) => n.kind === "contact" ? null : n.kind === "result_appeal" ? "#/resultats" : n.kind === "change_request" ? "#/compte" : n.work_id ? routes.work(n.work_id) : null;
+  const contactLink = (c) => /@/.test(c) ? h("a", { href: "mailto:" + c.replace(/\s+/g, "") }, c) : h("a", { href: "tel:" + c.replace(/[^0-9+]/g, "") }, c);
   const line = (n) => answers[n.kind] ? answers[n.kind](n) : n.kind === "contact"
-    ? h(React.Fragment, null, "Votre département vous a transmis une demande de contact de ", h("strong", null, n.actor_name), n.work_title ? ` au sujet de « ${n.work_title} »` : "", ".")
+    ? h(React.Fragment, null, "Votre département vous a transmis une demande de contact de ", h("strong", null, n.actor_name),
+        n.work_title ? h(React.Fragment, null, " au sujet de « ", n.work_id ? h("a", { href: routes.work(n.work_id) }, n.work_title) : n.work_title, " »") : "", ".",
+        n.excerpt && h("span", { className: "notif__quote" }, "« ", n.excerpt, " »"),
+        n.contact && h("span", { className: "notif__contact" }, /@/.test(n.contact) ? "E-mail : " : "Téléphone : ", contactLink(n.contact)),
+        h("span", { className: "notif__hint" }, "Contactez cette personne directement : les échanges se font en dehors du site."))
     : h(React.Fragment, null, h("strong", null, n.actor_name || "Quelqu'un"), n.kind === "visitor_comment" ? " (visiteur)" : "", " a commenté « ", n.work_title, " »", n.excerpt ? ` : « ${n.excerpt.length > 100 ? n.excerpt.slice(0, 100) + "…" : n.excerpt} »` : "", ".");
   return h(Page, { title: "Notifications", narrow: true },
     list.length === 0 ? h("div", { className: "empty" }, h("strong", null, "Aucune notification"), "Vous serez prévenu ici quand quelqu'un commente vos œuvres et quand on répond à vos recours ou à vos demandes.")
