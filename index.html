@@ -434,6 +434,8 @@ main{flex:1}
 .dep-status__ok{color:#1b7a3a;font-weight:600}
 .dep-edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .dep-edit input{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;min-width:0;flex:1 1 140px}
+.badge--jury { background: #1f3a5f; color: #fff; margin-left: 6px; }
+.jury-line { margin: -4px 0 10px; }
 </style>
 </head>
 <body>
@@ -626,7 +628,7 @@ const CHARTER = {
     {
       "title": "6. Qui décide",
       "paras": [
-        "L'Académie gère le site par son administration générale (deux comptes au plus) : inscriptions, sanctions, résultats, recours, modération, actualités, fin d'année et nomination des chefs de département. L'administrateur du site s'occupe seulement du fonctionnement technique, des départements et de la nomination de l'administration générale ; il peut voir les œuvres et la discussion, mais n'a accès ni aux résultats, ni aux sanctions, ni aux données des étudiants, et n'écrit rien sur le site.",
+        "L'Académie gère le site par son administration générale (deux comptes au plus) : inscriptions, sanctions, résultats, modération, actualités, fin d'année, nomination des chefs de département et des membres du Bureau du jury. Les recours sur les résultats sont traités par le Bureau du jury. L'administrateur du site s'occupe seulement du fonctionnement technique, des départements et de la nomination de l'administration générale ; il peut voir les œuvres et la discussion, mais n'a accès ni aux résultats, ni aux sanctions, ni aux données des étudiants, et n'écrit rien sur le site.",
         "Les responsables d'un département (chef de département et secrétaires) appliquent les sanctions aux étudiants de leur département. L'administration générale peut le faire pour tous les étudiants, et c'est elle qui décide des contestations.",
         "Tout membre validé peut signaler une œuvre, un commentaire ou un message de la discussion qui ne respecte pas cette charte, avec le bouton « Signaler ». Seuls les responsables concernés voient le signalement ; la personne signalée ne sait pas qui l'a signalée. Un signalement n'entraîne aucune sanction automatique : un responsable examine d'abord le contenu.",
         "Les visiteurs sans compte peuvent regarder les œuvres et les actualités. Leurs commentaires n'apparaissent qu'après validation par le département de l'artiste. Ils peuvent aussi écrire au département pour contacter un artiste : leurs coordonnées sont vues par le chef de ce département et l'administration générale, qui transmettent la demande à l'étudiant ; l'étudiant reçoit alors le message et les coordonnées, et la suite se fait en dehors du site. Les demandes traitées sont effacées après 30 jours."
@@ -637,9 +639,9 @@ const CHARTER = {
       "paras": [
         "L'étudiant sanctionné voit sur son compte le motif de la sanction et, pour une suspension, sa date de fin. Il voit aussi ses avertissements.",
         "Il peut contester une suspension directement sur le site, une fois, dans les 7 jours. L'administration générale accepte la contestation, et le compte est réactivé tout de suite, ou la rejette. L'étudiant voit la décision et la réponse sur son compte.",
-        "Il peut aussi faire un recours sur les résultats publiés pour sa promotion s'il pense qu'ils contiennent une erreur, une fois par fichier, dans les 15 jours après la publication. Quand ces 15 jours sont finis, le chef de son département ou l'administration générale répond à tous les recours sur ce fichier en même temps ; si un recours est accepté, un fichier corrigé remplace l'ancien avant l'envoi des réponses.",
+        "Il peut aussi faire un recours sur les résultats publiés pour sa promotion s'il pense qu'ils contiennent une erreur, une fois par fichier, dans les 15 jours après la publication. Quand ces 15 jours sont finis, le Bureau du jury de l'Académie accepte ou refuse tous les recours sur ce fichier en même temps ; si un recours est accepté, un fichier corrigé remplace l'ancien avant l'envoi des décisions.",
         "Quand un responsable supprime une œuvre ou un commentaire, l'auteur en est averti sur le site, avec le motif. La suppression d'une œuvre peut être contestée une fois, dans les 7 jours ; si la contestation est acceptée, l'œuvre est remise en ligne. La suppression d'un commentaire ne se conteste pas.",
-        "L'auteur d'une œuvre est prévenu sur le site quand quelqu'un la commente. L'étudiant est aussi prévenu quand on répond à ses recours, à ses contestations et à ses demandes de modification, avec la décision et la réponse. Un visiteur qui laisse une adresse e-mail dans une demande de contact reçoit un e-mail quand le département l'a transmise à l'étudiant ; ses coordonnées ne servent à rien d'autre."
+        "L'auteur d'une œuvre est prévenu sur le site quand quelqu'un la commente. L'étudiant est aussi prévenu quand une décision est prise sur ses recours, ses contestations et ses demandes de modification. Un visiteur qui laisse une adresse e-mail dans une demande de contact reçoit un e-mail quand le département l'a transmise à l'étudiant ; ses coordonnées ne servent à rien d'autre."
       ]
     },
     {
@@ -846,6 +848,7 @@ function parseRoute() {
   if (a === "notifications") return { page: "notifications" };
   if (a === "horaires") return { page: "schedules" };
   if (a === "site") return { page: "site", tab: b || "admins" };
+  if (a === "jury") return { page: "jury" };
   if (a === "nouveautes") return { page: "news" };
   if (a === "actualites" && b === "nouvelle") return { page: "actu-edit", actuId: null };
   if (a === "actualites" && b && c === "modifier") return { page: "actu-edit", actuId: b };
@@ -947,9 +950,9 @@ function AppealBox({ auth }) {
   useEffect(() => { load(); }, [load]);
   if (!p.suspension_at || appeal === undefined || appeal === "missing") return null;
   if (appeal) {
-    if (appeal.status === "open") return h("div", { className: "appeal-box" }, h("strong", null, "Contestation envoyée le ", formatDateTime(appeal.created_at), "."), " L'administration générale vous répondra ici.");
+    if (appeal.status === "open") return h("div", { className: "appeal-box" }, h("strong", null, "Contestation envoyée le ", formatDateTime(appeal.created_at), "."), " L'administration générale vous donnera sa décision ici.");
     return h("div", { className: "appeal-box" },
-      h("strong", null, appeal.status === "rejected" ? "Votre contestation a été rejetée." : "Votre contestation a été acceptée."),
+      h("strong", null, appeal.status === "rejected" ? "Votre contestation a été refusée." : "Votre contestation a été acceptée."),
       appeal.answer && h("span", { className: "suspension-reason" }, "Réponse de l'administration : ", appeal.answer));
   }
   const deadline = new Date(new Date(p.suspension_at).getTime() + 7 * 864e5);
@@ -976,6 +979,7 @@ function AppealBox({ auth }) {
 function PendingNotice({ auth }) {
   if (!auth.profile) return h("p", { className: "muted" }, "Chargement…");
   if (auth.isSiteAdmin) return h(Notice, null, "Compte administrateur du site : vous pouvez voir les œuvres et la Discussion, mais pas publier, commenter ni écrire. Votre espace est dans Menu > Espace site.");
+  if (auth.isJuryAccount) return h(Notice, null, "Compte du Bureau du jury : vous pouvez voir les œuvres et la Discussion, mais pas publier, commenter ni écrire. Votre espace est dans Menu > Bureau du jury.");
   if (auth.profile.alumni && auth.profile.alumni.status === "archived") {
     return h(Notice, null, `Vous êtes ancien étudiant (${auth.profile.alumni.label}). Vos œuvres ont été archivées${auth.profile.alumni.archived_at ? " le " + formatDate(auth.profile.alumni.archived_at) : ""} : vous pouvez toujours vous connecter et voir le site, mais plus publier, commenter ni discuter.`);
   }
@@ -1166,7 +1170,7 @@ function ApprovedGate({ auth, title, back, children, loginText, readOnly }) {
   if (!auth.ready) return h(Page, { title, back, narrow: true }, h("p", { className: "muted" }, "Chargement…"));
   if (!auth.user) return h(Page, { title, back, narrow: true }, h(LoginNeeded, { text: loginText || "Connectez-vous avec votre compte étudiant." }));
   if (!auth.profile) return h(Page, { title, back, narrow: true }, h("p", { className: "muted" }, "Chargement…"));
-  if (readOnly && auth.isSiteAdmin) return children();
+  if (readOnly && auth.isReader) return children();
   if (!auth.isApproved) return h(Page, { title, back, narrow: true }, h(PendingNotice, { auth }));
   if (auth.needsPhoto) return h(Page, { title, back, narrow: true }, h(PhotoNeeded, { auth }));
   return children();
@@ -1245,7 +1249,7 @@ function Header({ route, auth, pendingCount, newCounts, actuNew, resultsNew, not
             h("span", { className: "label-long" }, "Rechercher")),
           auth.isManager && h("a", { href: "#/admin", className: "topbar__btn hide-mobile" }, manageLabel,
             pendingCount > 0 && h("span", { className: "count-badge", title: "Inscriptions et signalements à traiter" }, pendingCount)),
-          !auth.isSiteAdmin && h("a", { href: "#/publier", className: "topbar__btn topbar__btn--accent hide-mobile" }, "+ Publier une œuvre"),
+          !auth.isReader && h("a", { href: "#/publier", className: "topbar__btn topbar__btn--accent hide-mobile" }, "+ Publier une œuvre"),
           h("a", { href: auth.user ? "#/compte" : "#/connexion", className: "topbar__btn", "aria-label": accountLabel, onClick: () => { if (!auth.user) rememberReturn(); } },
             auth.user && h("span", { className: "topbar__dot", "aria-hidden": "true" }, initialsOf(accountLabel)),
             !auth.user && h("svg", { className: "show-mobile", width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": "true", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round" },
@@ -1275,11 +1279,12 @@ function Header({ route, auth, pendingCount, newCounts, actuNew, resultsNew, not
           h("p", { className: "drawer__heading" }, "Mon espace"),
           auth.user && h("a", { href: "#/recherche/", tabIndex: open ? 0 : -1, className: "drawer__link" }, "Rechercher"),
           h("a", { href: "#/anciens", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "alumni" ? " active" : "") }, "Anciens étudiants"),
+          auth.isJury && h("a", { href: "#/jury", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "jury" ? " active" : "") }, "Bureau du jury"),
           auth.isSiteAdmin && h("a", { href: "#/site", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "site" ? " active" : "") }, "Espace site"),
           auth.user && h("a", { href: "#/notifications", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "notifications" ? " active" : "") }, "Notifications", h(NewCount, { n: notifNew || 0 })),
           auth.user && (auth.isManager || (auth.profile && auth.profile.role === "student")) && h("a", { href: "#/horaires", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "schedules" ? " active" : "") }, auth.isManager ? "Horaires des cours" : "Mes horaires", !auth.isManager && h(NewCount, { n: schedulesNew || 0 })),
           auth.user && (auth.isManager || (auth.profile && auth.profile.role === "student")) && h("a", { href: "#/resultats", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "results" ? " active" : "") }, auth.isManager ? "Résultats des étudiants" : "Mes résultats", !auth.isManager && resultsNew > 0 && h("span", { className: "new-count", title: "Nouveaux résultats" }, resultsNew > 9 ? "9+" : resultsNew, h("span", { className: "sr-only" }, " nouveaux résultats"))),
-          !auth.isSiteAdmin && h("a", { href: "#/publier", tabIndex: open ? 0 : -1, className: "drawer__link" }, "+ Publier une œuvre"),
+          !auth.isReader && h("a", { href: "#/publier", tabIndex: open ? 0 : -1, className: "drawer__link" }, "+ Publier une œuvre"),
           auth.isManager && h("a", { href: "#/admin", tabIndex: open ? 0 : -1, className: "drawer__link" }, auth.isAdmin ? "Espace admin" : "Gestion du département", h(NewCount, { n: pendingCount })),
           h("a", { href: auth.user ? "#/compte" : "#/connexion", tabIndex: open ? 0 : -1, className: "drawer__link" }, auth.user ? "Mon compte" : "Connexion / Inscription")))));
 }
@@ -1340,8 +1345,8 @@ function HomePage({ discipline, store, auth, newCounts, news, departments }) {
           h("h1", { className: "hero__title" }, "Les œuvres des ", h("em", null, "étudiants"), " de l'Académie des ", h("span", { style: { whiteSpace: "nowrap" } }, "Beaux-Arts")),
           h("p", { className: "hero__text" }, "Peinture, sculpture, céramique, photographie, design, animation… Découvrez le travail des dix départements, publiez vos œuvres et échangez avec les autres étudiants."),
           h("div", { className: "btn-row" },
-            !auth.isSiteAdmin && h("a", { href: "#/publier", className: "btn" }, "Publier une œuvre"),
-            !auth.isSiteAdmin && h("a", { href: "#/discussion", className: "btn btn--ghost" }, "Rejoindre la discussion"),
+            !auth.isReader && h("a", { href: "#/publier", className: "btn" }, "Publier une œuvre"),
+            !auth.isReader && h("a", { href: "#/discussion", className: "btn btn--ghost" }, "Rejoindre la discussion"),
             !auth.user && SB_STATUS === "ready" && h("a", { href: "#/connexion", className: "btn btn--ghost", onClick: rememberReturn }, "S'inscrire"))),
         LOGO_FULL_SRC && h("div", { className: "hero__logo" }, h("img", { src: safeUrl(LOGO_FULL_SRC), alt: SITE_NAME }))),
       disc && h("section", { className: "hero", style: { paddingBottom: 8 } },
@@ -1782,7 +1787,7 @@ function Comments({ workId, auth, archived }) {
             h("textarea", { id: "comment", rows: 3, maxLength: 1000, value: text, onChange: (e) => setText(e.target.value) }),
             h("button", { type: "submit", className: "btn btn--sm", disabled: busy || !text.trim() }, busy ? "Envoi…" : "Envoyer le commentaire")))
       : !auth.isApproved
-        ? h("p", { className: "muted" }, auth.isSiteAdmin ? "Lecture seule : le compte administrateur du site ne commente pas." : "Vous pourrez commenter dès que votre inscription sera validée.")
+        ? h("p", { className: "muted" }, auth.isSiteAdmin ? "Lecture seule : le compte administrateur du site ne commente pas." : auth.isJuryAccount ? "Lecture seule : le compte du Bureau du jury ne commente pas." : "Vous pourrez commenter dès que votre inscription sera validée.")
         : auth.needsPhoto
         ? h(PhotoNeeded, { auth, compact: true })
         : h("form", { className: "form", onSubmit: submit, style: { maxWidth: "none" } },
@@ -1795,6 +1800,7 @@ function roleLabel(p) {
   if (p.role === "admin") return "Administration de l'Académie";
   if (p.role === "siteadmin") return "Administrateur du site";
   if (p.role === "staff") return "Responsable de département";
+  if (p.role === "jury") return "Bureau du jury";
   return "Étudiant";
 }
 function StudentPage({ userId, store, departments, auth }) {
@@ -2203,7 +2209,7 @@ function ForumPage({ auth }) {
     setError("");
     setTopics(data || []);
   }, []);
-  const approved = auth.isApproved || auth.isSiteAdmin;
+  const approved = auth.isApproved || auth.isReader;
   useEffect(() => { if (approved) load(); }, [approved, load]);
   return h(ApprovedGate, { auth, readOnly: true, title: "Discussion entre étudiants", loginText: "L'espace de discussion est réservé aux étudiants inscrits. Connectez-vous, ou inscrivez-vous : un administrateur validera votre compte." }, () => {
     const submit = async (e) => {
@@ -2219,7 +2225,7 @@ function ForumPage({ auth }) {
       go(`#/discussion/${data.id}`);
     };
     return h(Page, { title: "Discussion entre étudiants" },
-      h("p", { className: "muted", style: { marginTop: -8 } }, auth.isSiteAdmin ? "Lecture seule : le compte administrateur du site voit les discussions sans pouvoir écrire." : "Posez vos questions, partagez une exposition, cherchez du matériel ou un avis sur votre travail. Seuls les étudiants validés voient cet espace."),
+      h("p", { className: "muted", style: { marginTop: -8 } }, auth.isReader ? `Lecture seule : le compte ${auth.isSiteAdmin ? "administrateur du site" : "du Bureau du jury"} voit les discussions sans pouvoir écrire.` : "Posez vos questions, partagez une exposition, cherchez du matériel ou un avis sur votre travail. Seuls les étudiants validés voient cet espace."),
       auth.isApproved && h("div", { className: "btn-row", style: { margin: "12px 0 20px" } },
         h("button", { className: "btn", onClick: () => setShowForm(!showForm), "aria-expanded": showForm }, showForm ? "Fermer" : "+ Nouveau sujet")),
       auth.isApproved && showForm && h("form", { className: "form panel", onSubmit: submit, style: { maxWidth: "none" } },
@@ -2241,7 +2247,7 @@ function TopicPage({ topicId, auth }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const approved = auth.isApproved || auth.isSiteAdmin;
+  const approved = auth.isApproved || auth.isReader;
   const load = useCallback(async () => {
     const [t, p] = await Promise.all([
       sb.from("topics").select("id, title, body, created_at, user_id, profiles(full_name, role, department)").eq("id", topicId).maybeSingle(),
@@ -2709,6 +2715,7 @@ function AccountPage({ auth, store, departments, notices, reloadNotices }) {
     h(AccountNotices, { notices: notices || [], onChanged: reloadNotices || (() => {}) }),
     h("div", { className: "panel" },
       h("p", { style: { marginTop: 0 } }, "Connecté avec ", h("strong", null, auth.user.email), h(StatusBadge, { profile: auth.profile })),
+      auth.isJury && h("p", { className: "jury-line" }, h(JuryBadge, { p: auth.profile }), " ", juryLabel(auth.profile), " · ", h("a", { href: "#/jury" }, "ouvrir le Bureau du jury")),
       auth.profile && auth.profile.department && h("p", { className: "muted", style: { marginTop: -6 } }, "Département : ", depName(departments, auth.profile.department)),
       h("div", { className: "btn-row" },
         auth.isApproved && h("a", { href: "#/publier", className: "btn" }, "+ Publier une œuvre"),
@@ -2845,7 +2852,9 @@ function SitePage({ auth, tab, departments }) {
     if (SB_STATUS !== "ready" || !auth.isSiteAdmin) return;
     const a = await sb.rpc("site_list_accounts");
     if (a.error) { setError(frError(a.error)); setAccounts([]); } else setAccounts(a.data || []);
-    const l = await sb.from("role_changes").select("*").order("created_at", { ascending: false }).limit(200);
+    // Le journal garde un an (sql-ajout-journal.sql efface le reste)
+    const yearAgo = new Date(Date.now() - 365 * 864e5).toISOString();
+    const l = await sb.from("role_changes").select("*").gte("created_at", yearAgo).order("created_at", { ascending: false }).limit(200);
     setLog(l.error ? (isMissingFn(l.error) ? "missing" : []) : (l.data || []));
     const d = await sb.from("departments").select("id, name, section, sort").order("sort", { ascending: true });
     setDeps(d.error ? [] : (d.data || []).map((x) => ({ ...x, _name: x.name, _section: x.section || "", _sort: String(x.sort == null ? "" : x.sort) })));
@@ -2911,6 +2920,9 @@ function SitePage({ auth, tab, departments }) {
   } else {
     const what = (r) => {
       const dep = r.department ? ` (${depLabel(r.department)})` : "";
+      const jl = (x) => { const [, jr, pr] = String(x).split(":"); return juryLabel({ jury_role: jr, jury_promotion: pr }).toLowerCase(); };
+      if (r.new_role && /^jury:/.test(r.new_role)) return `nommé au Bureau du jury : ${jl(r.new_role)}`;
+      if (r.old_role && /^jury:/.test(r.old_role)) return "retiré du Bureau du jury";
       if (r.new_role === "admin") return "nommé administrateur général";
       if (r.old_role === "admin") return "retiré des administrateurs généraux";
       if (r.new_role === "staff" && r.old_role === "staff") return `changé de département : responsable${dep}`;
@@ -2921,11 +2933,11 @@ function SitePage({ auth, tab, departments }) {
     };
     body = log === "missing" ? h(Notice, { kind: "warn" }, "Le journal n'est pas encore activé : lancez le script sql-ajout-roles.sql.")
       : !log ? h("p", { className: "muted" }, "Chargement…")
-      : log.length === 0 ? h("div", { className: "empty" }, h("strong", null, "Aucune nomination pour l'instant"), "Chaque nomination ou retrait d'un administrateur général ou d'un chef de département apparaîtra ici.")
-      : h("div", { className: "rows" }, log.map((r) => h("div", { key: r.id, className: "row" },
+      : log.length === 0 ? h("div", { className: "empty" }, h("strong", null, "Aucune nomination pour l'instant"), "Chaque nomination ou retrait d'un administrateur général ou d'un chef de département apparaîtra ici, pendant un an.")
+      : h(React.Fragment, null, h("p", { className: "hint" }, "Chaque nomination reste un an dans le journal, puis s'efface toute seule."), h("div", { className: "rows" }, log.map((r) => h("div", { key: r.id, className: "row" },
           h("div", { className: "row__main" },
             h("div", { className: "row__title", style: { fontWeight: 400 } }, h("strong", null, r.target_name), " : ", what(r)),
-            h("div", { className: "row__sub" }, `${formatDateTime(r.created_at)} · par ${r.changed_by_name || "?"}`)))));
+            h("div", { className: "row__sub" }, `${formatDateTime(r.created_at)} · par ${r.changed_by_name || "?"}`))))));
   }
   return h(Page, { title: "Espace site" },
     h(Notice, null, "Compte administrateur du site : vous gérez le site lui-même. Les étudiants, les résultats et les sanctions sont gérés par l'université."),
@@ -3157,8 +3169,8 @@ function NoticeItem({ n, onChanged, compact }) {
       ` ${formatDate(n.created_at)}.`),
     n.kind === "comment" && h("p", { className: "muted", style: { margin: "4px 0 0" } }, "La suppression d'un commentaire ne se conteste pas."),
     n.appeal_status === "open" && h("p", { className: "muted", style: { margin: "4px 0 0" } }, `Contestation envoyée le ${formatDate(n.appeal_at)} : en attente de réponse.`),
-    n.appeal_status === "accepted" && h("p", { style: { margin: "4px 0 0" } }, "Contestation acceptée : votre œuvre est de nouveau en ligne. Réponse : ", n.appeal_answer),
-    n.appeal_status === "rejected" && h("p", { style: { margin: "4px 0 0" } }, "Contestation rejetée. Réponse : ", n.appeal_answer),
+    n.appeal_status === "accepted" && h("p", { style: { margin: "4px 0 0" } }, "Contestation acceptée : votre œuvre est de nouveau en ligne.", n.appeal_answer ? ` Réponse : ${n.appeal_answer}` : ""),
+    n.appeal_status === "rejected" && h("p", { style: { margin: "4px 0 0" } }, "Contestation refusée.", n.appeal_answer ? ` Réponse : ${n.appeal_answer}` : ""),
     canContest && !open && h("p", { className: "muted", style: { margin: "4px 0 0" } }, `Vous pouvez contester jusqu'au ${formatDate(until.toISOString())}.`),
     open && h("div", { className: "result-appeal-form" },
       h("label", { htmlFor: "nc-" + n.id }, "Pourquoi cette suppression vous semble-t-elle injuste ?"),
@@ -3194,11 +3206,9 @@ function WorkContests({ list, members, onChanged }) {
   if (!list.length) return h("div", { className: "empty" }, h("strong", null, "Aucune contestation de suppression"), "Quand un étudiant conteste la suppression de son œuvre, elle apparaît ici.");
   const who = (id) => ((members || []).find((m) => m.id === id) || {}).full_name || "Étudiant";
   const decide = async (n, accept) => {
-    const answer = (answers[n.id] || "").trim();
-    if (answer.length < 2) { setError("Écrivez une réponse pour l'étudiant."); return; }
-    if (!accept && !window.confirm("Rejeter la contestation ? L'image de l'œuvre sera effacée définitivement.")) return;
+    if (!accept && !window.confirm("Refuser la contestation ? L'image de l'œuvre sera effacée définitivement.")) return;
     setError(""); setBusy(n.id);
-    const { error: e } = await sb.rpc("resolve_work_contest", { p_id: n.id, p_accept: accept, p_answer: answer });
+    const { error: e } = await sb.rpc("resolve_work_contest", { p_id: n.id, p_accept: accept, p_answer: null });
     if (!e && !accept && n.snapshot) {
       const paths = [n.snapshot.image_path, n.snapshot.thumb_path].filter((x) => x && !/^archives\//.test(x));
       if (paths.length) await sb.storage.from(BUCKET).remove(paths);
@@ -3208,20 +3218,17 @@ function WorkContests({ list, members, onChanged }) {
     onChanged();
   };
   return h(React.Fragment, null,
-    h("p", { className: "muted" }, "Si vous acceptez, l'œuvre revient en ligne avec le même lien (sans ses anciens commentaires). Si vous rejetez, son image est effacée."),
+    h("p", { className: "muted" }, "Si vous acceptez, l'œuvre revient en ligne avec le même lien (sans ses anciens commentaires). Si vous refusez, son image est effacée. L'étudiant est prévenu de votre décision."),
     error && h(Notice, { kind: "error" }, error),
     h("div", { className: "rows" }, list.map((n) => h("div", { key: n.id, className: "row report-row" },
       n.snapshot && n.snapshot.image_url && h("img", { src: safeUrl(n.snapshot.thumb_url || n.snapshot.image_url), alt: "", className: "row__thumb" }),
       h("div", { className: "row__main" },
         h("div", { className: "row__title" }, who(n.user_id), " · « ", n.title, " »"),
         h("div", { className: "row__sub" }, `Supprimée le ${formatDate(n.created_at)} · motif : ${n.reason} · contestée le ${formatDate(n.appeal_at)}`),
-        h("p", { className: "report-quote" }, n.appeal_message),
-        h("div", { className: "appeal-answer" },
-          h("label", { htmlFor: "wc-a-" + n.id }, "Réponse à l'étudiant"),
-          h("textarea", { id: "wc-a-" + n.id, rows: 2, maxLength: 1000, value: answers[n.id] || "", onChange: (e) => setAnswers({ ...answers, [n.id]: e.target.value }) }))),
+        h("p", { className: "report-quote" }, n.appeal_message)),
       h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
-        h("button", { className: "btn btn--ok btn--sm", disabled: busy === n.id, onClick: () => decide(n, true) }, "Accepter (remettre)"),
-        h("button", { className: "btn btn--danger btn--sm", disabled: busy === n.id, onClick: () => decide(n, false) }, "Rejeter")))))));
+        h("button", { className: "btn btn--ok btn--sm", disabled: busy === n.id, onClick: () => decide(n, true) }, "Accepter"),
+        h("button", { className: "btn btn--danger btn--sm", disabled: busy === n.id, onClick: () => decide(n, false) }, "Refuser")))))));
 }
 // Promotion : changement sur demande, comme le nom (sql-ajout-resultats.sql)
 function PromotionChange({ auth }) {
@@ -3355,7 +3362,7 @@ function MyResultsPage({ auth }) {
     setBusy(false);
     if (e) { setError(frError(e)); return; }
     setOpen(null); setText("");
-    setMsg(`Recours envoyé pour « ${f.title} ». Le chef de votre département ou l'admin général vous répondra ici.`);
+    setMsg(`Recours envoyé pour « ${f.title} ». Le Bureau du jury traite tous les recours après les ${APPEAL_DAYS} jours : vous verrez sa décision ici.`);
     load();
   };
   const promo = auth.profile && auth.profile.promotion;
@@ -3376,8 +3383,8 @@ function MyResultsPage({ auth }) {
               h("div", { className: "row__title" }, f.title),
               h("div", { className: "row__sub" }, [f.year_label, f.session].filter(Boolean).join(" · "), ` · publié le ${formatDate(f.published_at)}`, f.updated_at > f.published_at && new Date(f.updated_at) - new Date(f.published_at) > 60000 ? ` · mis à jour le ${formatDate(f.updated_at)}` : ""),
               ap ? h("p", { className: "result-appeal result-appeal--" + ap.status },
-                  ap.status === "open" ? `Recours envoyé le ${formatDate(ap.created_at)} : en attente de réponse.`
-                    : ap.status === "accepted" ? `Recours accepté. Réponse : ${ap.answer}` : `Recours rejeté. Réponse : ${ap.answer}`)
+                  ap.status === "open" ? `Recours envoyé le ${formatDate(ap.created_at)} : en attente de la décision du Bureau du jury.`
+                    : (ap.status === "accepted" ? "Recours accepté." : "Recours refusé.") + (ap.answer ? ` Réponse : ${ap.answer}` : ""))
                 : open === f.id ? h("div", { className: "result-appeal-form" },
                     h("label", { htmlFor: "ra-" + f.id }, "Quelle erreur pensez-vous voir ? (cours, note…)"),
                     h("textarea", { id: "ra-" + f.id, rows: 3, maxLength: 1000, value: text, onChange: (e) => setText(e.target.value) }),
@@ -3402,22 +3409,19 @@ async function loadOpenResultAppeals(me) {
   return list;
 }
 // Onglet « Contestations » : recours sur les résultats et contestations de suspension
-function ContestationsTab({ auth, resultAppeals, appeals, workContests, members, departments, onChanged }) {
-  const nRes = Array.isArray(resultAppeals) ? resultAppeals.filter(appealReady).length : 0;
+function ContestationsTab({ auth, appeals, workContests, members, departments, onChanged }) {
   const nSus = Array.isArray(appeals) ? appeals.filter((a) => a.status === "open").length : 0;
   const nWork = Array.isArray(workContests) ? workContests.length : 0;
   const [picked, setView] = useState(null);
-  const view = picked || (nWork && !nRes ? "oeuvres" : nSus && !nRes && auth.isAdmin ? "suspensions" : "resultats");
+  const view = picked || (nSus && !nWork && auth.isAdmin ? "suspensions" : "oeuvres");
   return h(React.Fragment, null,
-    h("div", { className: "btn-row", style: { marginBottom: 14 } },
-      h("button", { className: "btn btn--sm" + (view === "resultats" ? "" : " btn--ghost"), onClick: () => setView("resultats") }, `Recours sur les résultats${nRes ? ` (${nRes})` : ""}`),
+    h(Notice, null, "Les recours des étudiants sur les résultats sont traités par le Bureau du jury, dans son propre espace."),
+    auth.isAdmin && h("div", { className: "btn-row", style: { marginBottom: 14 } },
       h("button", { className: "btn btn--sm" + (view === "oeuvres" ? "" : " btn--ghost"), onClick: () => setView("oeuvres") }, `Œuvres supprimées${nWork ? ` (${nWork})` : ""}`),
-      auth.isAdmin && h("button", { className: "btn btn--sm" + (view === "suspensions" ? "" : " btn--ghost"), onClick: () => setView("suspensions") }, `Contestations de suspension${nSus ? ` (${nSus})` : ""}`)),
-    view === "oeuvres" ? h(WorkContests, { list: workContests, members, onChanged })
-    : view === "suspensions" && auth.isAdmin
+      h("button", { className: "btn btn--sm" + (view === "suspensions" ? "" : " btn--ghost"), onClick: () => setView("suspensions") }, `Contestations de suspension${nSus ? ` (${nSus})` : ""}`)),
+    view === "suspensions" && auth.isAdmin
       ? h(AppealsTab, { list: appeals, members, departments, onChanged })
-      : resultAppeals === "missing" ? h(Notice, { kind: "warn" }, "Les résultats ne sont pas encore activés : lancez le script sql-ajout-resultats.sql dans Supabase (voir le guide).")
-      : h(ResultAppeals, { auth, appeals: resultAppeals, members, onChanged }));
+      : h(WorkContests, { list: workContests, members, onChanged }));
 }
 // Fichiers de résultats : vérifier, envoyer, remplacer
 function checkResultFile(x) {
@@ -3450,7 +3454,7 @@ function appealWindowEnd(publishedAt) { return new Date(new Date(publishedAt).ge
 function appealReady(a) { return !!(a && a.file && appealWindowEnd(a.file.published_at) <= new Date()); }
 const DRAFT_KEY = "aba-recours-brouillon";
 function readDrafts() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}") || {}; } catch (e) { return {}; } }
-function ResultAppeals({ auth, appeals, members, onChanged }) {
+function ResultAppeals({ auth, appeals, members, onChanged, judge }) {
   const [drafts, setDrafts] = useState(readDrafts);
   const [fixFiles, setFixFiles] = useState({});
   const [busy, setBusy] = useState(null);
@@ -3458,7 +3462,7 @@ function ResultAppeals({ auth, appeals, members, onChanged }) {
   const [msg, setMsg] = useState("");
   const setDraft = (id, patch) => setDrafts((d) => { const n = { ...d, [id]: { ...(d[id] || {}), ...patch } }; try { localStorage.setItem(DRAFT_KEY, JSON.stringify(n)); } catch (e) { /* stockage plein */ } return n; });
   const openIds = new Set((Array.isArray(appeals) ? appeals : []).map((a) => a.id));
-  const hasDraft = Object.keys(drafts).some((id) => openIds.has(Number(id)) && (drafts[id].decision || (drafts[id].answer || "").trim()));
+  const hasDraft = Object.keys(drafts).some((id) => openIds.has(Number(id)) && drafts[id].decision);
   useEffect(() => {
     if (!hasDraft) return;
     const warn = (e) => { e.preventDefault(); e.returnValue = ""; return ""; };
@@ -3474,37 +3478,36 @@ function ResultAppeals({ auth, appeals, members, onChanged }) {
     const end = appealWindowEnd(g.file.published_at);
     const dec = g.list.map((a) => ({ a, d: drafts[a.id] || {} }));
     if (dec.some(({ d }) => !d.decision)) { setError("Choisissez « Accepter » ou « Refuser » pour chaque recours."); return; }
-    if (dec.some(({ d }) => (d.answer || "").trim().length < 2)) { setError("Écrivez une réponse pour chaque étudiant."); return; }
     const nAcc = dec.filter(({ d }) => d.decision === "accept").length;
     const already = new Date(g.file.updated_at) >= end;
     const fx = fixFiles[g.file.id];
     if (nAcc && !fx && !already) { setError(`Un recours est accepté : déposez d'abord le fichier corrigé de « ${g.file.title} ».`); return; }
     if (fx) { const bad = checkResultFile(fx); if (bad) { setError(bad); return; } }
-    if (!window.confirm(`Envoyer les ${g.list.length} réponses sur « ${g.file.title} » (${nAcc} acceptée(s), ${g.list.length - nAcc} refusée(s)) ?${fx ? `\n\nLe fichier publié sera remplacé par « ${fx.name} » : les étudiants de la promotion ${g.file.promotion} verront la nouvelle version.` : ""}\n\nChaque étudiant recevra une notification avec votre réponse.`)) return;
+    if (!window.confirm(`Envoyer les ${g.list.length} décisions sur « ${g.file.title} » (${nAcc} acceptée(s), ${g.list.length - nAcc} refusée(s)) ?${fx ? `\n\nLe fichier publié sera remplacé par « ${fx.name} » : les étudiants de la promotion ${g.file.promotion} verront la nouvelle version.` : ""}\n\nChaque étudiant recevra une notification avec votre décision.`)) return;
     setError(""); setMsg(""); setBusy(g.file.id);
     if (fx) {
       const er = await replaceResultFile(g.file, fx);
       if (er) { setBusy(null); setError(`Le fichier n'a pas pu être remplacé : ${er} Aucune réponse n'est partie.`); return; }
     }
-    const { error: e } = await sb.rpc("resolve_result_appeals", { p_file: g.file.id, p_decisions: dec.map(({ a, d }) => ({ id: a.id, accept: d.decision === "accept", answer: d.answer.trim() })) });
+    const { error: e } = await sb.rpc("resolve_result_appeals", { p_file: g.file.id, p_decisions: dec.map(({ a, d }) => ({ id: a.id, accept: d.decision === "accept" })) });
     setBusy(null);
     if (e) { setError(frError(e) + (fx ? " Le fichier corrigé est bien en ligne : renvoyez seulement les réponses." : "")); onChanged(); return; }
     const n = { ...drafts }; g.list.forEach((a) => { delete n[a.id]; });
     setDrafts(n); try { localStorage.setItem(DRAFT_KEY, JSON.stringify(n)); } catch (er) { /* rien */ }
     setFixFiles({ ...fixFiles, [g.file.id]: null });
-    setMsg(`${plural(g.list.length, "réponse envoyée", "réponses envoyées")} sur « ${g.file.title} » : chaque étudiant est prévenu.${fx ? ` Le fichier corrigé est en ligne et la promotion ${g.file.promotion} voit une pastille.` : ""}`);
+    setMsg(`${plural(g.list.length, "décision envoyée", "décisions envoyées")} sur « ${g.file.title} » : chaque étudiant est prévenu.${fx ? ` Le fichier corrigé est en ligne et la promotion ${g.file.promotion} voit une pastille.` : ""}`);
     onChanged();
   };
   return h(React.Fragment, null,
     h("p", { className: "muted" }, `Les recours sur un fichier se traitent tous ensemble, quand les ${APPEAL_DAYS} jours de recours sont finis. Vos réponses restent en brouillon sur cet appareil. Si vous acceptez au moins un recours, déposez le fichier corrigé : il remplace l'ancien au moment de l'envoi, puis toutes les réponses partent d'un coup.`),
     error && h(Notice, { kind: "error" }, error),
     msg && h(Notice, { kind: "ok" }, msg),
-    hasDraft && h(Notice, { kind: "warn" }, "Des réponses sont en brouillon : elles ne partent qu'avec « Envoyer les réponses »."),
+    hasDraft && h(Notice, { kind: "warn" }, "Des décisions sont en brouillon : elles ne partent qu'avec « Envoyer les décisions »."),
     !groups.length ? h("div", { className: "empty" }, h("strong", null, "Aucun recours en attente"), "Les recours des étudiants sur les résultats apparaîtront ici.")
     : groups.map((g) => {
       const end = appealWindowEnd(g.file.published_at);
       const ready = end <= new Date();
-      const canSend = auth.isAdmin || !!g.file.department;
+      const canSend = !!judge;
       const nAcc = g.list.filter((a) => (drafts[a.id] || {}).decision === "accept").length;
       const already = new Date(g.file.updated_at) >= end;
       return h("div", { key: g.file.id, className: "panel" },
@@ -3512,7 +3515,6 @@ function ResultAppeals({ auth, appeals, members, onChanged }) {
         h("p", { className: "row__sub", style: { marginTop: -4 } }, [g.file.year_label, g.file.session].filter(Boolean).join(" · "), ` · publié le ${formatDate(g.file.published_at)} · `,
           h("button", { className: "link-btn", onClick: () => openResultFile(g.file) }, "ouvrir le fichier")),
         !ready && h(Notice, null, `Les recours sont encore ouverts : vous pourrez y répondre à partir du ${formatDate(end.toISOString())}, tous ensemble.`),
-        ready && !canSend && h(Notice, null, "Ce fichier est publié pour toute l'Académie : l'administration générale répond à ces recours."),
         h("div", { className: "rows" }, g.list.map((a) => {
           const m = who(a.user_id); const d = drafts[a.id] || {};
           return h("div", { key: a.id, className: "row report-row" },
@@ -3522,16 +3524,13 @@ function ResultAppeals({ auth, appeals, members, onChanged }) {
               ready && canSend && h(React.Fragment, null,
                 h("div", { className: "btn-row", role: "radiogroup", "aria-label": "Décision" },
                   h("label", { className: "check" }, h("input", { type: "radio", name: "rap-d-" + a.id, checked: d.decision === "accept", onChange: () => setDraft(a.id, { decision: "accept" }) }), " Accepter"),
-                  h("label", { className: "check" }, h("input", { type: "radio", name: "rap-d-" + a.id, checked: d.decision === "reject", onChange: () => setDraft(a.id, { decision: "reject" }) }), " Refuser")),
-                h("div", { className: "appeal-answer" },
-                  h("label", { htmlFor: "rap-a-" + a.id }, "Réponse à l'étudiant"),
-                  h("textarea", { id: "rap-a-" + a.id, rows: 2, maxLength: 1000, value: d.answer || "", onChange: (e) => setDraft(a.id, { answer: e.target.value }) })))));
+                  h("label", { className: "check" }, h("input", { type: "radio", name: "rap-d-" + a.id, checked: d.decision === "reject", onChange: () => setDraft(a.id, { decision: "reject" }) }), " Refuser")))));
         })),
         ready && canSend && h("div", { style: { marginTop: 10 } },
           nAcc > 0 && h("div", { className: "field" },
             h("label", { htmlFor: "rap-fix-" + g.file.id }, already ? `Fichier corrigé déjà déposé le ${formatDate(g.file.updated_at)} (vous pouvez en choisir un autre)` : "Fichier corrigé (obligatoire, un recours est accepté)"),
             h("input", { id: "rap-fix-" + g.file.id, type: "file", accept: ".xlsx,.xls,.pdf,.docx,.doc,.csv", onChange: (e) => setFixFiles({ ...fixFiles, [g.file.id]: e.target.files && e.target.files[0] || null }) })),
-          h("button", { className: "btn btn--sm", disabled: busy === g.file.id, onClick: () => send(g) }, busy === g.file.id ? "Envoi…" : `Envoyer les ${g.list.length} réponses`)));
+          h("button", { className: "btn btn--sm", disabled: busy === g.file.id, onClick: () => send(g) }, busy === g.file.id ? "Envoi…" : `Envoyer les ${g.list.length} décisions`)));
     }));
 }
 function useCurrentYearLabel() {
@@ -3546,7 +3545,6 @@ function ResultsAdminPage({ auth, departments }) {
   const yearDefault = useCurrentYearLabel();
   const [members, setMembers] = useState(null);
   const [files, setFiles] = useState(null);
-  const [nOpen, setNOpen] = useState(0);
   const [f, setF] = useState({ title: "", year: "", session: "Première session", dep: auth.isAdmin ? "" : ((auth.profile && auth.profile.department) || ""), promo: "" });
   const [file, setFile] = useState(null);
   const [replacing, setReplacing] = useState(null);
@@ -3556,8 +3554,6 @@ function ResultsAdminPage({ auth, departments }) {
   const load = useCallback(async () => {
     const r = await sb.from("result_files").select("*").order("published_at", { ascending: false }).limit(300);
     setFiles(r.error ? (isMissingFn(r.error) ? "missing" : []) : (r.data || []));
-    const ap = await loadOpenResultAppeals(auth.user && auth.user.id);
-    setNOpen(Array.isArray(ap) ? ap.length : 0);
   }, [auth.user && auth.user.id]);
   useEffect(() => {
     if (!auth.isManager) return;
@@ -3611,7 +3607,6 @@ function ResultsAdminPage({ auth, departments }) {
   return h(Page, { title: "Résultats des étudiants" },
     h("p", { className: "muted", style: { marginTop: -8 } }, "Déposez le fichier des résultats (Excel, PDF ou Word) pour une promotion. Seuls les étudiants de cette promotion", auth.isAdmin ? "" : " de votre département", " pourront l'ouvrir, dans « Mes résultats »."),
     files === "missing" && h(Notice, { kind: "warn" }, "Les résultats ne sont pas encore activés : lancez le script sql-ajout-resultats.sql dans Supabase (voir le guide)."),
-    nOpen > 0 && h(Notice, { kind: "warn" }, `${plural(nOpen, "recours attend", "recours attendent")} une réponse : `, h("a", { href: "#/admin/contestations" }, "voir les contestations"), "."),
     error && h(Notice, { kind: "error" }, error),
     msg && h(Notice, { kind: "ok" }, msg),
     h("form", { className: "panel form", onSubmit: publish, style: { maxWidth: "none" } },
@@ -3728,6 +3723,61 @@ function RoleEditor({ m, departments, onSave, busy }) {
       h("option", { value: "student" }, "Étudiant"),
       h("option", { value: "staff" }, "Responsable (chef ou secrétaire)")),
     h("button", { className: "btn btn--ghost btn--sm", disabled: busy || !changed || (role === "staff" && !dep), onClick: () => onSave(m, role, dep || null) }, "Enregistrer"));
+}
+// Bureau du jury (sql-ajout-jury.sql) : un seul pour l'Académie
+function juryLabel(p) {
+  if (!p || !p.jury_role) return "";
+  if (p.jury_role === "president") return "Président du jury";
+  if (p.jury_role === "assistant") return "Assistant du jury";
+  return `Sous-chef de la promotion ${p.jury_promotion || ""}`.trim();
+}
+function JuryBadge({ p }) {
+  if (!p || !p.jury_role) return null;
+  return h("span", { className: "badge badge--jury", title: juryLabel(p) }, "Membre du jury");
+}
+function JuryEditor({ m, onDone }) {
+  const cur = m.jury_role ? (m.jury_role === "souschef" ? "souschef:" + (m.jury_promotion || "") : m.jury_role) : "";
+  const [v, setV] = useState(cur);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const save = async () => {
+    const [jr, pr] = v.split(":");
+    const label = v ? juryLabel({ jury_role: jr, jury_promotion: pr }) : "";
+    if (!window.confirm(v ? `${m.full_name} devient ${label.toLowerCase()}, membre du Bureau du jury. Confirmer ?` : `Retirer ${m.full_name} du Bureau du jury ?`)) return;
+    setBusy(true); setError("");
+    const { error: e } = await sb.rpc("admin_set_jury", { target: m.id, p_jury_role: jr || null, p_promotion: pr || null });
+    setBusy(false);
+    if (e) { setError(frError(e)); return; }
+    onDone();
+  };
+  return h("div", { className: "role-editor" },
+    h("select", { value: v, onChange: (e) => setV(e.target.value), "aria-label": `Bureau du jury : ${m.full_name}` },
+      h("option", { value: "" }, "Pas dans le Bureau du jury"),
+      h("option", { value: "president" }, "Président du jury"),
+      h("option", { value: "assistant" }, "Assistant du jury"),
+      PROMOTIONS.map((x) => h("option", { key: x, value: "souschef:" + x }, `Sous-chef ${x}`))),
+    h("button", { className: "btn btn--ghost btn--sm", disabled: busy || v === cur, onClick: save }, "Enregistrer"),
+    error && h("span", { className: "form-error" }, error));
+}
+function JuryPage({ auth }) {
+  const [appeals, setAppeals] = useState(null);
+  const [students, setStudents] = useState(null);
+  const me = auth.user && auth.user.id;
+  const load = useCallback(async () => {
+    if (SB_STATUS !== "ready" || !auth.isJury) return;
+    setAppeals(await loadOpenResultAppeals(me));
+    const r = await sb.rpc("jury_appeal_students");
+    setStudents(r.error ? [] : (r.data || []));
+  }, [auth.isJury, me]);
+  useEffect(() => { load(); }, [load]);
+  if (!auth.user) return h(Page, { title: "Bureau du jury", narrow: true }, h(LoginNeeded, { text: "Connectez-vous avec votre compte du Bureau du jury." }));
+  if (!auth.isJury) return h(Page, { title: "Bureau du jury", narrow: true }, h(Notice, null, "Cet espace est réservé aux membres du Bureau du jury."));
+  const p = auth.profile;
+  const scope = p.jury_role === "souschef" ? `Vous voyez les recours de la promotion ${p.jury_promotion}, toutes filières confondues.` : "Vous voyez les recours de toutes les promotions de l'Académie.";
+  return h(Page, { title: "Bureau du jury" },
+    h("p", { className: "muted", style: { marginTop: -8 } }, h(JuryBadge, { p }), " ", juryLabel(p), ". ", scope),
+    appeals === "missing" ? h(Notice, { kind: "warn" }, "Les résultats ne sont pas encore activés dans la base.")
+      : h(ResultAppeals, { auth, appeals, members: students, onChanged: load, judge: true }));
 }
 // Onglet « Changements de nom » : un étudiant ne change de nom qu'avec l'accord d'un responsable
 function NameRequestsTab({ auth, list, members, departments, onChanged }) {
@@ -4050,9 +4100,9 @@ function AppealsTab({ list, members, departments, onChanged }) {
   const done = list.filter((a) => a.status !== "open").slice(0, 30);
   const decide = async (a, accept) => {
     const m = (members || []).find((x) => x.id === a.user_id) || {};
-    if (!window.confirm(accept ? `Accepter la contestation de ${m.full_name || "cet étudiant"} ? Son compte sera réactivé tout de suite.` : `Rejeter la contestation de ${m.full_name || "cet étudiant"} ? La suspension continue.`)) return;
+    if (!window.confirm(accept ? `Accepter la contestation de ${m.full_name || "cet étudiant"} ? Son compte sera réactivé tout de suite.` : `Refuser la contestation de ${m.full_name || "cet étudiant"} ? La suspension continue.`)) return;
     setBusy(a.id);
-    const { error: e } = await sb.rpc("resolve_appeal", { p_id: a.id, p_accept: accept, p_answer: (answers[a.id] || "").trim() || null });
+    const { error: e } = await sb.rpc("resolve_appeal", { p_id: a.id, p_accept: accept, p_answer: null });
     setBusy(null);
     if (e) { setError(frError(e)); return; }
     onChanged();
@@ -4068,16 +4118,14 @@ function AppealsTab({ list, members, departments, onChanged }) {
         h("p", { className: "report-outcome", style: { color: "var(--ink)" } }, "Motif : ", a.suspension_reason || "—"),
         h("blockquote", { className: "report-quote" }, a.message),
         h("div", { className: "row__sub" }, "Contestation envoyée le ", formatDateTime(a.created_at)),
-        a.status !== "open" && h("p", { className: "report-outcome" }, a.status === "accepted" ? "Acceptée, compte réactivé" : "Rejetée", a.decided_at ? `, le ${formatDateTime(a.decided_at)}` : "",
-          a.answer ? ` · Réponse : ${a.answer}` : ""),
-        a.status === "open" && h("input", { type: "text", className: "suspend-chooser__detail", style: { width: "100%", marginTop: 8, boxSizing: "border-box" }, maxLength: 1000, value: answers[a.id] || "",
-          onChange: (e) => setAnswers({ ...answers, [a.id]: e.target.value }), placeholder: "Réponse à l'étudiant (facultatif, il la verra)", "aria-label": "Réponse à l'étudiant" })),
+        a.status !== "open" && h("p", { className: "report-outcome" }, a.status === "accepted" ? "Acceptée, compte réactivé" : "Refusée", a.decided_at ? `, le ${formatDateTime(a.decided_at)}` : "",
+          a.answer ? ` · Réponse : ${a.answer}` : "")),
       a.status === "open" && h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
         h("button", { className: "btn btn--ok btn--sm", disabled: busy === a.id, onClick: () => decide(a, true) }, "Accepter"),
-        h("button", { className: "btn btn--danger btn--sm", disabled: busy === a.id, onClick: () => decide(a, false) }, "Rejeter"))));
+        h("button", { className: "btn btn--danger btn--sm", disabled: busy === a.id, onClick: () => decide(a, false) }, "Refuser"))));
   };
   return h(React.Fragment, null,
-    h("p", { className: "muted" }, "Un étudiant suspendu peut contester la décision dans les 7 jours. Accepter réactive son compte tout de suite ; rejeter laisse la suspension. Il voit votre décision et votre réponse sur son compte."),
+    h("p", { className: "muted" }, "Un étudiant suspendu peut contester la décision dans les 7 jours. Accepter réactive son compte tout de suite ; refuser laisse la suspension. Il voit votre décision sur son compte."),
     error && h(Notice, { kind: "error" }, error),
     open.length === 0 ? h("div", { className: "empty" }, h("strong", null, "Aucune contestation à traiter"), "Les contestations des étudiants suspendus apparaîtront ici.")
       : h("div", { className: "rows" }, open.map(row)),
@@ -4209,7 +4257,6 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   const [batches, setBatches] = useState(null);
   const [closings, setClosings] = useState(null);
   const [closingTodo, setClosingTodo] = useState(0);
-  const [resultAppeals, setResultAppeals] = useState(null);
   const [workContests, setWorkContests] = useState(null);
   const [visitorCount, setVisitorCount] = useState(0);
   const load = useCallback(async () => {
@@ -4221,7 +4268,7 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
     if (list.length) {
       const { data: pics } = await sb.from("profiles").select("*").in("id", list.map((m) => m.id));
       const byId = Object.fromEntries((pics || []).map((x) => [x.id, x]));
-      list.forEach((m) => { if (byId[m.id]) { m.avatar_url = byId[m.id].avatar_url || null; m.has_photo_col = "avatar_url" in byId[m.id]; m.alumni_batch = byId[m.id].alumni_batch || null; m.avatar_path = byId[m.id].avatar_path || null; m.academic_year = byId[m.id].academic_year || null; } });
+      list.forEach((m) => { if (byId[m.id]) { m.avatar_url = byId[m.id].avatar_url || null; m.has_photo_col = "avatar_url" in byId[m.id]; m.alumni_batch = byId[m.id].alumni_batch || null; m.avatar_path = byId[m.id].avatar_path || null; m.academic_year = byId[m.id].academic_year || null; m.jury_role = byId[m.id].jury_role || null; m.jury_promotion = byId[m.id].jury_promotion || null; } });
       // Sanctions reprises d'une année précédente (sql-ajout-fin-annee.sql)
       const pend = list.filter((m) => m.status === "pending").map((m) => m.id);
       if (pend.length) {
@@ -4241,7 +4288,6 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
       const ab = await sb.from("alumni_batches").select("*").order("created_at", { ascending: false });
       setBatches(ab.error ? "missing" : (ab.data || []));
     }
-    setResultAppeals(await loadOpenResultAppeals(me));
     const wc = await sb.from("moderation_notices").select("*").eq("appeal_status", "open").order("appeal_at", { ascending: true });
     setWorkContests(wc.error ? (isMissingFn(wc.error) ? "missing" : []) : (wc.data || []).filter((n) => n.user_id !== me));
     const vc = await sb.from("visitor_comments").select("id", { count: "exact", head: true }).eq("status", "pending");
@@ -4320,11 +4366,11 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   const tabs = [["inscriptions", `Inscriptions en attente${members ? ` (${pending.length})` : ""}`], ["membres", auth.isAdmin ? "Tous les comptes" : "Étudiants du département"], ["noms", `Demandes de modification${Array.isArray(nameReqs) && nameReqs.length ? ` (${nameReqs.length})` : ""}`],
     ["visiteurs", `Visiteurs${visitorCount ? ` (${visitorCount})` : ""}`],
     ["fin", `Fin d'année${closingTodo > 0 ? " (1)" : ""}`],
-    (() => { const n = (Array.isArray(appeals) ? appeals.filter((a) => a.status === "open").length : 0) + (Array.isArray(resultAppeals) ? resultAppeals.filter(appealReady).length : 0) + (Array.isArray(workContests) ? workContests.length : 0); return ["contestations", `Contestations${n ? ` (${n})` : ""}`]; })(), ["oeuvres", "Œuvres"], ["signalements", `Signalements${reportCount ? ` (${reportCount})` : ""}`]];
+    (() => { const n = (Array.isArray(appeals) ? appeals.filter((a) => a.status === "open").length : 0) + (Array.isArray(workContests) ? workContests.length : 0); return ["contestations", `Contestations${n ? ` (${n})` : ""}`]; })(), ["oeuvres", "Œuvres"], ["signalements", `Signalements${reportCount ? ` (${reportCount})` : ""}`]];
   const memberRow = (m) => h("div", { key: m.id, className: "row" },
     h(Avatar, { p: m, size: 48 }),
     h("div", { className: "row__main" },
-      h("div", { className: "row__title" }, m.full_name, h(StatusBadge, { profile: m }),
+      h("div", { className: "row__title" }, m.full_name, h(StatusBadge, { profile: m }), m.jury_role && h(JuryBadge, { p: m }),
         m.has_photo_col && m.role === "student" && !m.avatar_url && h("span", { className: "badge badge--pending" }, "Sans photo")),
       h("div", { className: "row__sub" },
         m.department ? depName(departments, m.department) : "Sans département",
@@ -4333,7 +4379,8 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
       m.carried && m.carried.length > 0 && h("p", { className: "suspension-reason", style: { margin: "4px 0 0" } },
         "Déjà sanctionné l'an dernier (même adresse e-mail) : ",
         m.carried.map((x) => `${x.reason} (${x.kind === "warning" ? "avertissement" : x.until ? (new Date(x.until) > new Date() ? `suspension jusqu'au ${formatDate(x.until)}, reprend à la validation` : `suspension finie le ${formatDate(x.until)}`) : "suspension sans date de fin, reprend à la validation"}, ${x.carried_from})`).join(" ; "), "."),
-      auth.isAdmin && tab === "membres" && m.role !== "admin" && h(RoleEditor, { key: m.role + m.department, m, departments, onSave: setMember, busy: busyId === m.id })),
+      auth.isAdmin && tab === "membres" && m.role !== "admin" && m.role !== "jury" && h(RoleEditor, { key: m.role + m.department, m, departments, onSave: setMember, busy: busyId === m.id }),
+      auth.isAdmin && tab === "membres" && m.role !== "admin" && (m.role !== "student" || effStatus(m) === "approved") && h(JuryEditor, { key: "j" + (m.jury_role || "") + (m.jury_promotion || ""), m, onDone: () => load() })),
     h("div", { className: "row__actions" },
       m.role === "student" && suspending !== m.id && h("div", { className: "btn-row" },
         effStatus(m) !== "approved" && h("button", { className: "btn btn--ok btn--sm", disabled: busyId === m.id, onClick: () => setStatus(m, "approved") }, m.status === "refused" ? "Réactiver" : "Valider"),
@@ -4347,7 +4394,7 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   } else if (tab === "fin" || tab === "rentree" || tab === "anciens") {
     body = h(YearEndTab, { auth, todo: closingTodo, members, closings, store, departments, onChanged: () => { load(); store.reload(); onMembersChanged && onMembersChanged(); } });
   } else if (tab === "contestations") {
-    body = h(ContestationsTab, { auth, resultAppeals, appeals, workContests, members, departments, onChanged: () => { load(); store.reload(); onMembersChanged(); } });
+    body = h(ContestationsTab, { auth, appeals, workContests, members, departments, onChanged: () => { load(); store.reload(); onMembersChanged(); } });
   } else if (tab === "noms") {
     body = h(NameRequestsTab, { auth, list: nameReqs, members, departments, onChanged: () => { load(); store.reload(); onMembersChanged(); } });
   } else if (tab === "signalements") {
@@ -4698,6 +4745,9 @@ function useAuth() {
   const isAdmin = !!(profile && profile.role === "admin");
   const isStaff = !!(profile && profile.role === "staff");
   const isSiteAdmin = !!(profile && profile.role === "siteadmin");
+  // Bureau du jury (sql-ajout-jury.sql) : compte « jury », ou responsable qui en fait aussi partie
+  const isJuryAccount = !!(profile && profile.role === "jury");
+  const isJury = !!(profile && profile.jury_role && (profile.role === "jury" || profile.role === "staff"));
   // Étudiant sans photo (seulement si la base a la colonne de la photo)
   const needsPhoto0 = !!(profile && profile.role === "student" && "avatar_url" in profile && !profile.avatar_url);
   // Photo choisie à l'inscription et gardée sur cet appareil : envoyée maintenant
@@ -4714,9 +4764,10 @@ function useAuth() {
   }, [needsPhoto0, user]);
   const needsPhoto = needsPhoto0 && !sendingPhoto;
   return {
-    ready, user, profile, isAdmin, isStaff, isSiteAdmin,
+    ready, user, profile, isAdmin, isStaff, isSiteAdmin, isJury, isJuryAccount,
+    isReader: isSiteAdmin || isJuryAccount,
     isManager: isAdmin || isStaff,
-    isApproved: !!(profile && !isSiteAdmin && (isAdmin || isStaff || (effStatus(profile) === "approved" && !(profile.alumni && profile.alumni.status === "archived")))),
+    isApproved: !!(profile && !isSiteAdmin && !isJuryAccount && (isAdmin || isStaff || (effStatus(profile) === "approved" && !(profile.alumni && profile.alumni.status === "archived")))),
     needsPhoto,
     recovery: recovery && !!user,
     endRecovery: () => setRecovery(false),
@@ -4839,6 +4890,7 @@ function App() {
     case "topic": page = h(TopicPage, { key: route.topicId, topicId: route.topicId, auth }); break;
     case "login": page = h(LoginPage, { auth, departments }); break;
     case "site": page = h(SitePage, { auth, tab: route.tab, departments }); break;
+    case "jury": page = h(JuryPage, { auth }); break;
     case "notifications": page = h(NotificationsPage, { auth, list: notifs, reload: reloadNotifs }); break;
     case "account": page = h(AccountPage, { auth, store, departments, notices, reloadNotices }); break;
     case "admin": page = h(AdminPage, { tab: route.tab, auth, store, departments, onMembersChanged: reloadPending, reportCount, onReportsChanged: reloadReports }); break;
