@@ -3900,13 +3900,14 @@ function JuryEditor({ m, onDone }) {
     if (e) { setError(frError(e)); return; }
     onDone();
   };
+  // L'administration générale nomme les présidents du jury ; les présidents
+  // nomment les assistants et les membres du bureau (sql-ajout-resultats-jury.sql)
+  if (cur === "assistant" || cur === "souschef") return h("p", { className: "muted", style: { margin: "6px 0 0" } }, `${juryLabel(m)}, nommé(e) par un président du jury.`);
   return h("div", { className: "role-editor" },
     h("select", { value: v, onChange: (e) => setV(e.target.value), "aria-label": `Bureau du jury : ${m.full_name}` },
       h("option", { value: "" }, "Ni jury ni galeriste"),
       m.role !== "staff" && h("option", { value: "galeriste" }, "Galeriste"),
-      h("option", { value: "president" }, "Président du jury"),
-      h("option", { value: "assistant" }, "Assistant du jury"),
-      h("option", { value: "souschef" }, "Membre du bureau")),
+      h("option", { value: "president" }, "Président du jury")),
     h("button", { className: "btn btn--ghost btn--sm", disabled: busy || v === cur, onClick: save }, "Enregistrer"),
     error && h("span", { className: "form-error" }, error));
 }
@@ -3974,6 +3975,8 @@ function JuryPage({ auth }) {
   const [error, setError] = useState("");
   const me = auth.user && auth.user.id;
   const p = auth.profile || {};
+  const [candidates, setCandidates] = useState(null);
+  const [pick, setPick] = useState({});
   const full = !!p.jury_role; // président, assistants et membres du bureau : mêmes droits, toute l'Académie
   const load = useCallback(async () => {
     if (SB_STATUS !== "ready" || !auth.isJury) return;
@@ -3984,6 +3987,10 @@ function JuryPage({ auth }) {
     setFiles(f.error ? [] : (f.data || []));
     const m = await sb.rpc("jury_members");
     setMembers(m.error ? [] : (m.data || []));
+    if (auth.profile && auth.profile.jury_role === "president") {
+      const c = await sb.rpc("jury_candidates");
+      setCandidates(c.error ? (isMissingFn(c.error) ? "missing" : []) : (c.data || []));
+    }
   }, [auth.isJury, me]);
   useEffect(() => { load(); }, [load]);
   if (!auth.user) return h(Page, { title: "Bureau du jury", narrow: true }, h(LoginNeeded, { text: "Connectez-vous avec votre compte du Bureau du jury." }));
@@ -4010,7 +4017,18 @@ function JuryPage({ auth }) {
     setMsg(`Le fichier « ${f.title} » est remplacé.`);
     refresh();
   };
-  const souschefs = (members || []).filter((m) => m.jury_role === "souschef");
+  const nameMember = async (c) => {
+    const v = pick[c.id] === undefined ? (c.jury_role || "") : pick[c.id];
+    const label = v === "assistant" ? "assistant(e) du jury" : v === "souschef" ? "membre du bureau" : "";
+    if (!window.confirm(v ? `${c.full_name} devient ${label}. Confirmer ?` : `Retirer ${c.full_name} du Bureau du jury ?`)) return;
+    setBusy("n" + c.id); setError(""); setMsg("");
+    const { error: e } = await sb.rpc("jury_set_member", { target: c.id, p_jury_role: v || null });
+    setBusy(null);
+    if (e) { setError(frError(e)); return; }
+    setMsg(v ? `${c.full_name} est maintenant ${label}.` : `${c.full_name} ne fait plus partie du Bureau du jury.`);
+    setPick((x) => { const y = { ...x }; delete y[c.id]; return y; });
+    load();
+  };
   return h(Page, { title: "Bureau du jury" },
     h("p", { className: "muted", style: { marginTop: -8 } }, h(RoleBadges, { p }), " ", juryLabel(p), ". ", scope),
     error && h(Notice, { kind: "error" }, error),
@@ -4018,6 +4036,24 @@ function JuryPage({ auth }) {
     h("h2", { className: "section-title", style: { fontSize: 20 } }, "Recours des étudiants"),
     appeals === "missing" ? h(Notice, { kind: "warn" }, "Les résultats ne sont pas encore activés dans la base.")
       : h(ResultAppeals, { auth, appeals, members: students, onChanged: refresh, judge: canJudge }),
+    p.jury_role === "president" && h(React.Fragment, null,
+      h("h2", { className: "section-title", style: { fontSize: 20, marginTop: 24 } }, "Nommer les membres du jury"),
+      h("p", { className: "muted" }, "Vous nommez et retirez les assistants et les membres du bureau. La personne s'inscrit sur le site en cochant « Je ne suis pas étudiant », l'administration générale valide son inscription, puis elle apparaît ici. Tous les membres du jury ont les mêmes droits."),
+      candidates === "missing" ? h(Notice, { kind: "warn" }, "Lancez le script sql-ajout-resultats-jury.sql dans Supabase (voir le guide).")
+        : candidates === null ? h("p", { className: "muted" }, "Chargement…")
+        : candidates.length === 0 ? h("p", { className: "muted" }, "Aucun compte à nommer pour l'instant.")
+        : h("div", { className: "rows" }, candidates.map((c) => {
+            const v = pick[c.id] === undefined ? (c.jury_role || "") : pick[c.id];
+            return h("div", { key: c.id, className: "row" },
+              h("div", { className: "row__main" }, h("div", { className: "row__title" }, c.full_name),
+                h("div", { className: "row__sub" }, c.jury_role ? juryLabel(c) : "Pas encore membre du jury")),
+              h("div", { className: "row__actions" }, h("div", { className: "role-editor" },
+                h("select", { value: v, onChange: (e) => setPick({ ...pick, [c.id]: e.target.value }), "aria-label": `Fonction dans le jury : ${c.full_name}` },
+                  h("option", { value: "" }, "Pas membre du jury"),
+                  h("option", { value: "assistant" }, "Assistant du jury"),
+                  h("option", { value: "souschef" }, "Membre du bureau")),
+                h("button", { className: "btn btn--ghost btn--sm", disabled: busy === "n" + c.id || v === (c.jury_role || ""), onClick: () => nameMember(c) }, "Enregistrer"))));
+          }))),
     h("h2", { className: "section-title", style: { fontSize: 20, marginTop: 24 } }, "Fichiers de résultats"),
     full && h("p", null, h("a", { href: "#/resultats", className: "btn btn--sm" }, "Publier des résultats"), " ",
       h("span", { className: "muted" }, "Vous publiez, remplacez et retirez les résultats de toute l'Académie.")),
