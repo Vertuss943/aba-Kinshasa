@@ -619,7 +619,7 @@ const CHARTER = {
         "Le nom donné à l'inscription signe les œuvres et les messages. L'étudiant ne peut changer lui-même ni son nom ni sa promotion : s'il pense qu'une information est fausse, il fait une demande de modification sur le site, et le changement n'a lieu qu'avec l'accord du chef de son département ou de l'administration générale. Sinon, elle reste la même toute l'année.",
         "Pour changer son mot de passe, il faut d'abord taper l'ancien. En cas d'oubli, le lien « Mot de passe oublié » envoie un e-mail pour en choisir un nouveau. Pour supprimer son compte, il faut aussi taper son mot de passe.",
         "Un compte vaut pour une année académique. À l'inscription, l'étudiant indique sa promotion (L1 à L4, M1 ou M2) ; l'année académique est celle ouverte sur le site. À chaque rentrée, il s'inscrit à nouveau, et le chef de son département ou l'administration générale valide l'inscription. À la fin de la L4 ou du M2, il passe automatiquement en ancien étudiant ; celui qui continue en master se réinscrit en M1. Les sanctions des 12 derniers mois, et toute suspension pas encore finie, restent liées à son adresse e-mail : s'il se réinscrit avec la même adresse, elles sont reprises, et une suspension pas finie continue à la validation.",
-        "Les résultats sont publiés sur le site sous forme de fichier, pour chaque promotion, dans « Mes résultats ». Seuls les étudiants de cette promotion pour l'année en cours, le chef de leur département et l'administration générale peuvent les ouvrir.",
+        "Les résultats sont publiés sur le site par le Bureau du jury, sous forme de fichier, pour chaque promotion, dans « Mes résultats ». Seuls les étudiants de cette promotion pour l'année en cours et le Bureau du jury peuvent les ouvrir. Ni l'administration générale ni les chefs de département ne gèrent les résultats.",
         "L'horaire des cours est publié par le département pour chaque promotion, dans « Mes horaires » ; seuls les étudiants de cette promotion pour l'année en cours, le chef de leur département et l'administration générale peuvent l'ouvrir."
       ]
     },
@@ -650,7 +650,7 @@ const CHARTER = {
     {
       "title": "6. Qui décide",
       "paras": [
-        "L'Académie gère le site par son administration générale (deux comptes au plus) : inscriptions, sanctions, résultats, modération, actualités, fin d'année, nomination des chefs de département et des membres du Bureau du jury. Les recours sur les résultats sont traités par le Bureau du jury. L'administrateur du site s'occupe seulement du fonctionnement technique, des départements et de la nomination de l'administration générale ; il peut voir les œuvres et la discussion, mais n'a accès ni aux résultats, ni aux sanctions, ni aux données des étudiants, et n'écrit rien sur le site.",
+        "L'Académie gère le site par son administration générale (deux comptes au plus) : inscriptions, sanctions, modération, actualités, fin d'année, nomination des chefs de département et des membres du Bureau du jury. Les résultats et les recours sur les résultats sont gérés par le Bureau du jury seulement. L'administrateur du site s'occupe seulement du fonctionnement technique, des départements et de la nomination de l'administration générale ; il peut voir les œuvres et la discussion, mais n'a accès ni aux résultats, ni aux sanctions, ni aux données des étudiants, et n'écrit rien sur le site.",
         "Les responsables d'un département (chef de département et secrétaires) appliquent les sanctions aux étudiants de leur département. L'administration générale peut le faire pour tous les étudiants, et c'est elle qui décide des contestations.",
         "Tout membre validé peut signaler une œuvre, un commentaire ou un message de la discussion qui ne respecte pas cette charte, avec le bouton « Signaler ». Seuls les responsables concernés voient le signalement ; la personne signalée ne sait pas qui l'a signalée. Un signalement n'entraîne aucune sanction automatique : un responsable examine d'abord le contenu.",
         "Les visiteurs sans compte peuvent regarder les œuvres et les actualités, mais ne peuvent pas commenter. Un visiteur intéressé par une œuvre peut écrire aux galeristes de l'Académie, qui gèrent les ventes : ses coordonnées ne sont vues que par les galeristes. Quand un galeriste accepte la demande, l'étudiant est prévenu (sans les coordonnées du visiteur) et va voir les galeristes pour fixer le prix ; la vente se fait en dehors du site."
@@ -1326,7 +1326,7 @@ function Header({ route, auth, pendingCount, newCounts, actuNew, resultsNew, not
           auth.isSiteAdmin && h("a", { href: "#/site", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "site" ? " active" : "") }, "Espace site"),
           auth.user && h("a", { href: "#/notifications", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "notifications" ? " active" : "") }, "Notifications", h(NewCount, { n: notifNew || 0 })),
           auth.user && (auth.isManager || (auth.profile && auth.profile.role === "student")) && h("a", { href: "#/horaires", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "schedules" ? " active" : "") }, auth.isManager ? "Horaires des cours" : "Mes horaires", !auth.isManager && h(NewCount, { n: schedulesNew || 0 })),
-          auth.user && (auth.isManager || (auth.profile && auth.profile.role === "student")) && h("a", { href: "#/resultats", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "results" ? " active" : "") }, auth.isManager ? "Résultats des étudiants" : "Mes résultats", !auth.isManager && resultsNew > 0 && h("span", { className: "new-count", title: "Nouveaux résultats" }, resultsNew > 9 ? "9+" : resultsNew, h("span", { className: "sr-only" }, " nouveaux résultats"))),
+          auth.user && (auth.canManageResults || (auth.profile && auth.profile.role === "student")) && h("a", { href: "#/resultats", tabIndex: open ? 0 : -1, className: "drawer__link" + (route.page === "results" ? " active" : "") }, auth.canManageResults ? "Résultats des étudiants" : "Mes résultats", !auth.canManageResults && resultsNew > 0 && h("span", { className: "new-count", title: "Nouveaux résultats" }, resultsNew > 9 ? "9+" : resultsNew, h("span", { className: "sr-only" }, " nouveaux résultats"))),
           !auth.isReader && h("a", { href: "#/publier", tabIndex: open ? 0 : -1, className: "drawer__link" }, "+ Publier une œuvre"),
           auth.isManager && h("a", { href: "#/admin", tabIndex: open ? 0 : -1, className: "drawer__link" }, auth.isAdmin ? "Espace admin" : "Gestion du département", h(NewCount, { n: pendingCount })),
           h("a", { href: auth.user ? "#/compte" : "#/connexion", tabIndex: open ? 0 : -1, className: "drawer__link" }, auth.user ? "Mon compte" : "Connexion / Inscription")))));
@@ -3652,9 +3652,9 @@ function useCurrentYearLabel() {
 }
 function ResultsAdminPage({ auth, departments }) {
   const yearDefault = useCurrentYearLabel();
-  const [members, setMembers] = useState(null);
+  const [members, setMembers] = useState(null); // nombres d'étudiants par département et promotion
   const [files, setFiles] = useState(null);
-  const [f, setF] = useState({ title: "", year: "", session: "Première session", dep: auth.isAdmin ? "" : ((auth.profile && auth.profile.department) || ""), promo: "" });
+  const [f, setF] = useState({ title: "", year: "", session: "Première session", dep: "", promo: "" });
   const [file, setFile] = useState(null);
   const [replacing, setReplacing] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -3665,22 +3665,22 @@ function ResultsAdminPage({ auth, departments }) {
     setFiles(r.error ? (isMissingFn(r.error) ? "missing" : []) : (r.data || []));
   }, [auth.user && auth.user.id]);
   useEffect(() => {
-    if (!auth.isManager) return;
+    if (!auth.canManageResults) return;
     load();
-    sb.rpc("admin_list_members").then(({ data, error: e }) => setMembers(e ? [] : (data || []).filter((m) => m.role === "student" && m.status !== "pending")));
-  }, [auth.isManager, load]);
-  if (!auth.isManager) return h(Page, { title: "Résultats des étudiants" }, h(Notice, { kind: "warn" }, "Réservé aux responsables."));
+    sb.rpc("results_audience").then(({ data, error: e }) => setMembers(e ? (isMissingFn(e) ? "missing" : []) : (data || [])));
+  }, [auth.canManageResults, load]);
+  if (!auth.canManageResults) return h(Page, { title: "Résultats des étudiants" }, h(Notice, { kind: "warn" }, "Réservé au Bureau du jury."));
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const yr = (f.year || yearDefault).trim();
-  const promos = members ? [...new Set(PROMOTIONS.concat(members.filter((m) => !f.dep || m.department === f.dep).map((m) => (m.promotion || "").trim()).filter(Boolean)))].sort() : PROMOTIONS;
-  const reach = (dep, promo) => (members || []).filter((m) => (!dep || m.department === dep) && promo && normPromo(m.promotion) === normPromo(promo)).length;
+  const aud = Array.isArray(members) ? members : [];
+  const promos = [...new Set(PROMOTIONS.concat(aud.filter((m) => !f.dep || m.department === f.dep).map((m) => (m.promotion || "").trim()).filter(Boolean)))].sort();
+  const reach = (dep, promo) => aud.filter((m) => (!dep || m.department === dep) && promo && normPromo(m.promotion) === normPromo(promo)).reduce((t, m) => t + Number(m.n || 0), 0);
   const depLabel = (d) => d ? depName(departments, d) : "Toute l'Académie";
   const checkFile = checkResultFile;
   const upload = uploadResultFile;
   const publish = async (e) => {
     e.preventDefault(); setError(""); setMsg("");
     if (f.title.trim().length < 2 || yr.length < 4 || !f.promo.trim()) { setError("Indiquez un titre, l'année et la promotion."); return; }
-    if (!auth.isAdmin && !f.dep) { setError("Votre compte n'a pas de département."); return; }
     const bad = checkFile(file); if (bad) { setError(bad); return; }
     const n = reach(f.dep, f.promo);
     if (!window.confirm(`Publier « ${f.title.trim()} » pour la promotion ${f.promo.trim()} (${depLabel(f.dep)}) ?\n\n${plural(n, "étudiant le verra", "étudiants le verront")} dans « Mes résultats ».`)) return;
@@ -3714,8 +3714,9 @@ function ResultsAdminPage({ auth, departments }) {
     load();
   };
   return h(Page, { title: "Résultats des étudiants" },
-    h("p", { className: "muted", style: { marginTop: -8 } }, "Déposez le fichier des résultats (Excel, PDF ou Word) pour une promotion. Seuls les étudiants de cette promotion", auth.isAdmin ? "" : " de votre département", " pourront l'ouvrir, dans « Mes résultats »."),
+    h("p", { className: "muted", style: { marginTop: -8 } }, "Déposez le fichier des résultats (Excel, PDF ou Word) pour une promotion. Seuls les étudiants de cette promotion", "", " pourront l'ouvrir, dans « Mes résultats »."),
     files === "missing" && h(Notice, { kind: "warn" }, "Les résultats ne sont pas encore activés : lancez le script sql-ajout-resultats.sql dans Supabase (voir le guide)."),
+    members === "missing" && h(Notice, { kind: "warn" }, "Lancez le script sql-ajout-resultats-jury.sql dans Supabase (voir le guide) pour que le Bureau du jury puisse publier les résultats."),
     error && h(Notice, { kind: "error" }, error),
     msg && h(Notice, { kind: "ok" }, msg),
     h("form", { className: "panel form", onSubmit: publish, style: { maxWidth: "none" } },
@@ -3723,10 +3724,10 @@ function ResultsAdminPage({ auth, departments }) {
       h(Field, { id: "rs-title", label: "Titre", value: f.title, onChange: set("title"), maxLength: 120, placeholder: "ex. Résultats de la première session" }),
       h(Field, { id: "rs-year", label: "Année académique", value: f.year || yearDefault, onChange: set("year"), maxLength: 40 }),
       h(Field, { id: "rs-session", label: "Session (facultatif)", value: f.session, onChange: set("session"), maxLength: 60 }),
-      auth.isAdmin && h(React.Fragment, null, h("label", { htmlFor: "rs-dep" }, "Département"),
+      h(React.Fragment, null, h("label", { htmlFor: "rs-dep" }, "Département"),
         h("select", { id: "rs-dep", value: f.dep, onChange: set("dep") }, h("option", { value: "" }, "Toute l'Académie"), (departments || []).map((d) => h("option", { key: d.id, value: d.id }, d.name)))),
       h(Field, { id: "rs-promo", label: "Promotion", value: f.promo, onChange: set("promo"), maxLength: 80, placeholder: "ex. L2", list: "rs-promos",
-        hint: f.promo.trim() && members ? `${plural(reach(f.dep, f.promo), "étudiant inscrit", "étudiants inscrits")} dans cette promotion.` : null }),
+        hint: f.promo.trim() && Array.isArray(members) ? `${plural(reach(f.dep, f.promo), "étudiant inscrit", "étudiants inscrits")} dans cette promotion.` : null }),
       h("datalist", { id: "rs-promos" }, promos.map((p) => h("option", { key: p, value: p }))),
       h("label", { htmlFor: "rs-file" }, "Fichier (Excel, PDF ou Word, 20 Mo au plus)"),
       h("input", { id: "rs-file", type: "file", accept: ".pdf,.xls,.xlsx,.doc,.docx,.csv,.ods,.odt", onChange: (e) => setFile(e.target.files && e.target.files[0] || null) }),
@@ -3840,7 +3841,7 @@ function juryLabel(p) {
   if (!p || !p.jury_role) return "";
   if (p.jury_role === "president") return "Président du jury";
   if (p.jury_role === "assistant") return "Assistant du jury";
-  return `Sous-chef de la promotion ${p.jury_promotion || ""}`.trim();
+  return "Membre du bureau";
 }
 // Rond de l'initiale en haut à droite : contour et pastille de la couleur du rôle
 const ROLE_ICONS = {
@@ -3882,7 +3883,7 @@ function RoleBadges({ p }) {
 }
 function JuryBadge({ p }) { return p && p.jury_role ? h(RoleBadges, { p }) : null; }
 function JuryEditor({ m, onDone }) {
-  const cur = m.role === "galeriste" ? "galeriste" : m.jury_role ? (m.jury_role === "souschef" ? "souschef:" + (m.jury_promotion || "") : m.jury_role) : "";
+  const cur = m.role === "galeriste" ? "galeriste" : m.jury_role ? m.jury_role : "";
   const [v, setV] = useState(cur);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -3905,7 +3906,7 @@ function JuryEditor({ m, onDone }) {
       m.role !== "staff" && h("option", { value: "galeriste" }, "Galeriste"),
       h("option", { value: "president" }, "Président du jury"),
       h("option", { value: "assistant" }, "Assistant du jury"),
-      PROMOTIONS.map((x) => h("option", { key: x, value: "souschef:" + x }, `Sous-chef ${x}`))),
+      h("option", { value: "souschef" }, "Membre du bureau")),
     h("button", { className: "btn btn--ghost btn--sm", disabled: busy || v === cur, onClick: save }, "Enregistrer"),
     error && h("span", { className: "form-error" }, error));
 }
@@ -3973,7 +3974,7 @@ function JuryPage({ auth }) {
   const [error, setError] = useState("");
   const me = auth.user && auth.user.id;
   const p = auth.profile || {};
-  const full = p.jury_role === "president" || p.jury_role === "assistant";
+  const full = !!p.jury_role; // président, assistants et membres du bureau : mêmes droits, toute l'Académie
   const load = useCallback(async () => {
     if (SB_STATUS !== "ready" || !auth.isJury) return;
     setAppeals(await loadOpenResultAppeals(me));
@@ -3988,9 +3989,9 @@ function JuryPage({ auth }) {
   if (!auth.user) return h(Page, { title: "Bureau du jury", narrow: true }, h(LoginNeeded, { text: "Connectez-vous avec votre compte du Bureau du jury." }));
   if (!auth.isJury) return h(Page, { title: "Bureau du jury", narrow: true }, h(Notice, null, "Cet espace est réservé aux membres du Bureau du jury."));
   const refresh = async () => { await load(); if (auth.reloadProfile) await auth.reloadProfile(); };
-  const canJudge = full || !!p.jury_can_judge;
-  const canEdit = full || !!p.jury_can_edit;
-  const scope = p.jury_role === "souschef" ? `Vous voyez les recours de la promotion ${p.jury_promotion}, toutes filières confondues.` : "Vous voyez les recours de toutes les promotions de l'Académie.";
+  const canJudge = full;
+  const canEdit = full;
+  const scope = "Vous gérez les résultats et les recours de toutes les promotions de l'Académie.";
   const grant = async (m, kind, on) => {
     setBusy(m.id + kind); setError(""); setMsg("");
     const { error: e } = await sb.rpc("jury_grant", { target: m.id, p_kind: kind, p_on: on });
@@ -4001,7 +4002,7 @@ function JuryPage({ auth }) {
   };
   const replace = async (f, x) => {
     if (!x) return;
-    if (!window.confirm(`Remplacer le fichier « ${f.title} » par « ${x.name} » ?${full ? "" : " Votre droit de modifier les résultats sera alors utilisé."}`)) return;
+    if (!window.confirm(`Remplacer le fichier « ${f.title} » par « ${x.name} » ?`)) return;
     setBusy("f" + f.id); setError(""); setMsg("");
     const er = await replaceResultFile(f, x);
     setBusy(null);
@@ -4014,14 +4015,12 @@ function JuryPage({ auth }) {
     h("p", { className: "muted", style: { marginTop: -8 } }, h(RoleBadges, { p }), " ", juryLabel(p), ". ", scope),
     error && h(Notice, { kind: "error" }, error),
     msg && h(Notice, { kind: "ok" }, msg),
-    p.jury_role === "souschef" && h(Notice, null, "Vos droits : ",
-      h("strong", null, p.jury_can_judge ? "traiter les recours (une fois)" : "pas de traitement des recours"), " · ",
-      h("strong", null, p.jury_can_edit ? "modifier les résultats (une fois)" : "pas de modification des résultats"),
-      ". C'est le président du jury qui vous désigne ; une fois le travail fait, le droit se perd."),
     h("h2", { className: "section-title", style: { fontSize: 20 } }, "Recours des étudiants"),
     appeals === "missing" ? h(Notice, { kind: "warn" }, "Les résultats ne sont pas encore activés dans la base.")
       : h(ResultAppeals, { auth, appeals, members: students, onChanged: refresh, judge: canJudge }),
     h("h2", { className: "section-title", style: { fontSize: 20, marginTop: 24 } }, "Fichiers de résultats"),
+    full && h("p", null, h("a", { href: "#/resultats", className: "btn btn--sm" }, "Publier des résultats"), " ",
+      h("span", { className: "muted" }, "Vous publiez, remplacez et retirez les résultats de toute l'Académie.")),
     !files ? h("p", { className: "muted" }, "Chargement…")
       : files.length === 0 ? h("p", { className: "muted" }, "Aucun fichier de résultats publié.")
       : h("div", { className: "rows" }, files.map((f) => h("div", { key: f.id, className: "row" },
@@ -4031,16 +4030,7 @@ function JuryPage({ auth }) {
               h("button", { className: "link-btn", onClick: () => openResultFile(f) }, "ouvrir le fichier"))),
           canEdit && h("div", { className: "row__actions" },
             h("label", { className: "btn btn--ghost btn--sm", htmlFor: "jf-" + f.id }, busy === "f" + f.id ? "Envoi…" : "Remplacer"),
-            h("input", { id: "jf-" + f.id, type: "file", className: "sr-only", onChange: (e) => replace(f, e.target.files && e.target.files[0]) }))))),
-    p.jury_role === "president" && h(React.Fragment, null,
-      h("h2", { className: "section-title", style: { fontSize: 20, marginTop: 24 } }, "Désigner les sous-chefs"),
-      h("p", { className: "muted" }, "Un sous-chef voit les recours de sa promotion. Pour qu'il les traite, ou qu'il remplace un fichier de résultats, désignez-le : le droit sert une fois (un envoi de décisions sur un fichier, ou un remplacement de fichier), puis il se perd."),
-      souschefs.length === 0 ? h("p", { className: "muted" }, "Aucun sous-chef nommé pour l'instant.")
-        : h("div", { className: "rows" }, souschefs.map((m) => h("div", { key: m.id, className: "row" },
-            h("div", { className: "row__main" }, h("div", { className: "row__title" }, m.full_name, ` · sous-chef ${m.jury_promotion}`)),
-            h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
-              h("button", { className: "btn btn--sm" + (m.jury_can_judge ? "" : " btn--ghost"), disabled: busy === m.id + "judge", onClick: () => grant(m, "judge", !m.jury_can_judge) }, m.jury_can_judge ? "Recours : désigné" : "Désigner pour les recours"),
-              h("button", { className: "btn btn--sm" + (m.jury_can_edit ? "" : " btn--ghost"), disabled: busy === m.id + "edit", onClick: () => grant(m, "edit", !m.jury_can_edit) }, m.jury_can_edit ? "Résultats : désigné" : "Désigner pour les résultats"))))))));
+            h("input", { id: "jf-" + f.id, type: "file", className: "sr-only", onChange: (e) => replace(f, e.target.files && e.target.files[0]) }))))));
 }
 // Onglet « À l'honneur » : le chef propose 1 à 3 étudiants de son département,
 // l'administration générale valide ; mis en avant 14 jours (sql-ajout-honneur.sql)
@@ -5103,6 +5093,8 @@ function useAuth() {
   const needsPhoto = needsPhoto0 && !sendingPhoto;
   return {
     ready, user, profile, isAdmin, isStaff, isSiteAdmin, isJury, isJuryAccount, isGallerist, isExternal,
+    // Les résultats : président et assistants du Bureau du jury seulement (sql-ajout-resultats-jury.sql)
+    canManageResults: isJury,
     isReader: isSiteAdmin || isExternal,
     canComment: isJury || isGallerist,
     isManager: isAdmin || isStaff,
@@ -5226,7 +5218,7 @@ function App() {
     case "charter": page = h(CharterPage, null); break;
     case "alumni": page = h(AlumniPage, { departments }); break;
     case "schedules": page = h(SchedulesPage, { auth, departments }); break;
-    case "results": page = auth.isManager ? h(ResultsAdminPage, { auth, departments }) : h(MyResultsPage, { auth }); break;
+    case "results": page = auth.canManageResults ? h(ResultsAdminPage, { auth, departments }) : h(MyResultsPage, { auth }); break;
     case "search": page = h(SearchPage, { q: route.q, store, departments, auth }); break;
     case "forum": page = h(ForumPage, { auth }); break;
     case "topic": page = h(TopicPage, { key: route.topicId, topicId: route.topicId, auth }); break;
