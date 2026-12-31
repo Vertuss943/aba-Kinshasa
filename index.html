@@ -454,6 +454,10 @@ main{flex:1}
 .role-pip--jury{background:#8C1D40}
 .role-pip--gal{background:#0E7A5F}
 .role-pip--site{background:#4B5563}
+/* À l'honneur */
+.featured{margin:8px 0 24px;border:2px solid var(--gold);background:var(--gold-soft)}
+.featured__student{margin-top:14px}
+.featured__who{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -1349,6 +1353,42 @@ function WorkCard({ work }) {
       h("h3", { className: "work-card__title" }, work.title),
       h("div", { className: "work-card__meta" }, work.author.full_name, work.year ? ` · ${work.year}` : "")));
 }
+// « À l'honneur » : 3 étudiants mis en avant 14 jours sur la page du département
+// (sql-ajout-honneur.sql). Après 14 jours, la section disparaît toute seule.
+function FeaturedSection({ dep, store }) {
+  const [pick, setPick] = useState(null);
+  const [people, setPeople] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    setPick(null); setPeople([]);
+    if (SB_STATUS !== "ready") return;
+    const now = new Date().toISOString();
+    sb.from("featured_picks").select("*").eq("department", dep).eq("status", "approved").lte("starts_at", now).gt("ends_at", now).order("starts_at", { ascending: false }).limit(1)
+      .then(async (r) => {
+        if (!alive || r.error || !r.data || !r.data[0]) return;
+        const p = r.data[0];
+        const pr = await sb.from("profiles").select("*").in("id", p.students);
+        if (!alive) return;
+        setPeople(p.students.map((id) => (pr.data || []).find((x) => x.id === id)).filter(Boolean));
+        setPick(p);
+      });
+    return () => { alive = false; };
+  }, [dep]);
+  const wq = useWorkQuery(store, pick ? { userIds: pick.students } : null, 40);
+  if (!pick || !people.length) return null;
+  return h("section", { className: "featured panel" },
+    h("div", { className: "section-head", style: { marginTop: 0 } },
+      h("h2", { className: "section-title" }, "À l'honneur"),
+      h("span", { className: "muted" }, `jusqu'au ${formatDate(pick.ends_at)}`)),
+    people.map((p) => {
+      const works = wq.items.filter((w) => w.author && w.author.id === p.id).slice(0, 4);
+      return h("div", { key: p.id, className: "featured__student" },
+        h("a", { href: routes.student(p.id), className: "featured__who" }, h(Avatar, { p, size: 44 }),
+          h("span", null, h("strong", null, p.full_name), p.promotion ? h("span", { className: "muted" }, ` · ${p.promotion}`) : null)),
+        works.length ? h("div", { className: "gallery" }, works.map((w) => h(WorkCard, { key: w.id, work: w })))
+          : h("p", { className: "muted" }, "Pas encore d'œuvre publiée."));
+    }));
+}
 function Gallery({ works, emptyTitle, emptyText }) {
   if (!works.length) {
     return h("div", { className: "empty" }, h("strong", null, emptyTitle || "Aucune œuvre pour l'instant"), emptyText);
@@ -1392,6 +1432,7 @@ function HomePage({ discipline, store, auth, newCounts, news, departments }) {
         h("p", { className: "hero__kicker" }, disc ? disc.section : ""),
         h("h1", { className: "hero__title" }, disc.name),
         h("p", { className: "hero__text" }, disc.text)),
+      disc && h(FeaturedSection, { dep: disc.slug, store }),
       !disc && h(React.Fragment, null,
         news.items.length > 0 && h(React.Fragment, null,
           h("div", { className: "section-head" },
@@ -2959,8 +3000,7 @@ function SitePage({ auth, tab, departments }) {
               h("input", { "aria-label": "Section", placeholder: "Section", value: x._section, onChange: (e) => setDep(x.id, { _section: e.target.value }), maxLength: 60 }),
               h("input", { "aria-label": "Ordre", placeholder: "Ordre", value: x._sort, onChange: (e) => setDep(x.id, { _sort: e.target.value.replace(/[^0-9]/g, "") }), style: { width: 70 } })),
             h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
-              h("button", { className: "btn btn--sm", disabled: busy, onClick: () => call("site_save_department", { p_id: x.id, p_name: x._name, p_section: x._section, p_sort: Number(x._sort || 99) }, `Département « ${x._name} » enregistré.`) }, "Enregistrer"),
-              h("button", { className: "btn btn--ghost btn--sm", disabled: busy, onClick: () => { if (window.confirm(`Retirer le département « ${x.name} » ?`)) call("site_delete_department", { p_id: x.id }, `Département « ${x.name} » retiré.`); } }, "Retirer")))))),
+              h("button", { className: "btn btn--sm", disabled: busy, onClick: () => call("site_save_department", { p_id: x.id, p_name: x._name, p_section: x._section, p_sort: Number(x._sort || 99) }, `Département « ${x._name} » enregistré.`) }, "Enregistrer")))))),
       h("div", { className: "panel", style: { marginTop: 12 } },
         h("h2", { className: "panel__title" }, "Ajouter un département"),
         h("div", { className: "dep-edit" },
@@ -3178,10 +3218,13 @@ function NotificationsPage({ auth, list, reload }) {
         gallerists && gallerists.length ? ` Galeristes : ${gallerists.map((g) => g.full_name).join(", ")}.` : "")),
     gallery_request: (n) => h(React.Fragment, null, "Nouvelle demande de ", h("strong", null, n.actor_name || "un visiteur"), n.work_title ? ` au sujet de « ${n.work_title} »` : "", "."),
     new_topic: (n) => h(React.Fragment, null, h("strong", null, n.actor_name || "Un étudiant"), " a ouvert un sujet dans la Discussion : « ", n.subject, " »."),
+    featured: (n) => h(React.Fragment, null, "Bravo ! Vos œuvres sont ", h("strong", null, "à l'honneur"), ` sur la page du département ${n.subject}`, n.decision ? ` jusqu'au ${n.decision}.` : "."),
+    featured_request: (n) => h(React.Fragment, null, h("strong", null, n.actor_name || "Un chef de département"), ` propose les étudiants à l'honneur pour ${n.subject} : à valider.`),
+    featured_decision: (n) => h(React.Fragment, null, `Votre proposition d'étudiants à l'honneur (${n.subject}) a été `, h("strong", null, n.decision === "accepted" ? "validée" : "refusée"), "."),
     news: (n) => h(React.Fragment, null, h("strong", null, n.actor_name || "Un responsable"), " a publié une actualité : « ", n.subject, " »."),
     change_request: (n) => h(React.Fragment, null, `Votre demande de modification (${n.subject}) a été `, h("strong", null, n.decision === "accepted" ? "acceptée" : "refusée"), "."),
   };
-  const hrefOf = (n) => n.kind === "contact" || n.kind === "interest" ? null : n.kind === "gallery_request" ? "#/galerie" : n.kind === "new_topic" ? (n.topic_id ? `#/discussion/${n.topic_id}` : "#/discussion") : n.kind === "news" ? "#/actualites" : n.kind === "result_appeal" ? "#/resultats" : n.kind === "change_request" ? "#/compte" : n.work_id ? routes.work(n.work_id) : null;
+  const hrefOf = (n) => n.kind === "contact" || n.kind === "interest" ? null : n.kind === "gallery_request" ? "#/galerie" : n.kind === "new_topic" ? (n.topic_id ? `#/discussion/${n.topic_id}` : "#/discussion") : n.kind === "news" ? "#/actualites" : n.kind === "featured_request" || n.kind === "featured_decision" ? "#/admin/honneur" : n.kind === "result_appeal" ? "#/resultats" : n.kind === "change_request" ? "#/compte" : n.work_id ? routes.work(n.work_id) : null;
   const contactLink = (c) => /@/.test(c) ? h("a", { href: "mailto:" + c.replace(/\s+/g, "") }, c) : h("a", { href: "tel:" + c.replace(/[^0-9+]/g, "") }, c);
   const line = (n) => answers[n.kind] ? answers[n.kind](n) : n.kind === "contact"
     ? h(React.Fragment, null, "Votre département vous a transmis une demande de contact de ", h("strong", null, n.actor_name),
@@ -3999,6 +4042,74 @@ function JuryPage({ auth }) {
               h("button", { className: "btn btn--sm" + (m.jury_can_judge ? "" : " btn--ghost"), disabled: busy === m.id + "judge", onClick: () => grant(m, "judge", !m.jury_can_judge) }, m.jury_can_judge ? "Recours : désigné" : "Désigner pour les recours"),
               h("button", { className: "btn btn--sm" + (m.jury_can_edit ? "" : " btn--ghost"), disabled: busy === m.id + "edit", onClick: () => grant(m, "edit", !m.jury_can_edit) }, m.jury_can_edit ? "Résultats : désigné" : "Désigner pour les résultats"))))))));
 }
+// Onglet « À l'honneur » : le chef propose 1 à 3 étudiants de son département,
+// l'administration générale valide ; mis en avant 14 jours (sql-ajout-honneur.sql)
+function HonneurTab({ auth, members, departments }) {
+  const [list, setList] = useState(null);
+  const [dep, setDep] = useState(auth.isAdmin ? "" : (auth.profile && auth.profile.department) || "");
+  const [chosen, setChosen] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  const load = useCallback(async () => {
+    const r = await sb.from("featured_picks").select("*").order("submitted_at", { ascending: false }).limit(100);
+    setList(r.error ? (isMissingFn(r.error) ? "missing" : []) : (r.data || []));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  if (list === "missing") return h(Notice, { kind: "warn" }, "« À l'honneur » n'est pas encore activé : lancez le script sql-ajout-honneur.sql dans Supabase (voir le guide).");
+  const nameOf = (id) => ((members || []).find((m) => m.id === id) || {}).full_name || "Étudiant";
+  const students = (members || []).filter((m) => m.role === "student" && effStatus(m) === "approved" && dep && m.department === dep).sort((a, b) => a.full_name.localeCompare(b.full_name));
+  const toggle = (id) => setChosen((c) => c.includes(id) ? c.filter((x) => x !== id) : c.length >= 3 ? c : c.concat(id));
+  const submit = async () => {
+    setBusy(true); setError(""); setMsg("");
+    const { error: e } = await sb.rpc("submit_featured", { p_department: dep, p_students: chosen });
+    setBusy(false);
+    if (e) { setError(frError(e)); return; }
+    setMsg(auth.isAdmin ? "C'est en ligne : leurs œuvres sont à l'honneur sur la page du département pendant 14 jours." : "Proposition envoyée : l'administration générale doit la valider.");
+    setChosen([]); load();
+  };
+  const decide = async (p, ok) => {
+    setBusy(true); setError(""); setMsg("");
+    const { error: e } = await sb.rpc("decide_featured", { p_id: p.id, p_approve: ok });
+    setBusy(false);
+    if (e) { setError(frError(e)); return; }
+    setMsg(ok ? "Validé : leurs œuvres sont à l'honneur pendant 14 jours." : "Proposition refusée.");
+    load();
+  };
+  const now = new Date();
+  const state = (p) => p.status === "pending" ? "en attente de validation" : p.status === "rejected" ? "refusée"
+    : new Date(p.starts_at) > now ? `validée, en ligne du ${formatDate(p.starts_at)} au ${formatDate(p.ends_at)}`
+    : new Date(p.ends_at) > now ? `en ligne jusqu'au ${formatDate(p.ends_at)}` : `terminée le ${formatDate(p.ends_at)}`;
+  const shown = (list || []).filter((p) => auth.isAdmin || p.department === dep);
+  const pending = shown.filter((p) => p.status === "pending");
+  const row = (p) => h("div", { key: p.id, className: "row" },
+    h("div", { className: "row__main" },
+      h("div", { className: "row__title" }, depName(departments, p.department), " : ", p.students.map(nameOf).join(", ")),
+      h("div", { className: "row__sub" }, `Proposée le ${formatDate(p.submitted_at)} · ${state(p)}`)),
+    auth.isAdmin && p.status === "pending" && h("div", { className: "row__actions" }, h("div", { className: "btn-row" },
+      h("button", { className: "btn btn--ok btn--sm", disabled: busy, onClick: () => decide(p, true) }, "Valider"),
+      h("button", { className: "btn btn--danger btn--sm", disabled: busy, onClick: () => decide(p, false) }, "Refuser"))));
+  return h(React.Fragment, null,
+    h("p", { className: "muted" }, "Toutes les deux semaines, chaque chef de département propose les 3 étudiants les plus performants de son département. Après validation par l'administration générale, leurs œuvres sont mises en avant en haut de la page du département pendant 14 jours, puis disparaissent toutes seules. Une sélection validée pendant qu'une autre est en ligne prend la suite à sa fin."),
+    error && h(Notice, { kind: "error" }, error),
+    msg && h(Notice, { kind: "ok" }, msg),
+    auth.isAdmin && pending.length > 0 && h(React.Fragment, null,
+      h("h3", null, `Propositions à valider (${pending.length})`),
+      h("div", { className: "rows" }, pending.map(row))),
+    h("div", { className: "panel" },
+      h("h3", { style: { marginTop: 0 } }, auth.isAdmin ? "Choisir directement (validé tout de suite)" : "Proposer les 3 étudiants de la quinzaine"),
+      auth.isAdmin && h("select", { value: dep, onChange: (e) => { setDep(e.target.value); setChosen([]); }, "aria-label": "Département" },
+        h("option", { value: "" }, "Choisissez le département…"),
+        departments.map((d) => h("option", { key: d.id, value: d.id }, d.name))),
+      dep && (students.length === 0 ? h("p", { className: "muted" }, "Aucun étudiant validé dans ce département.")
+        : h("div", { className: "featured-pick" }, students.map((m) => h("label", { key: m.id, className: "check" },
+            h("input", { type: "checkbox", checked: chosen.includes(m.id), disabled: !chosen.includes(m.id) && chosen.length >= 3, onChange: () => toggle(m.id) }),
+            " ", m.full_name, m.promotion ? ` (${m.promotion})` : "")))),
+      dep && h("button", { className: "btn btn--sm", style: { marginTop: 10 }, disabled: busy || chosen.length === 0, onClick: submit },
+        auth.isAdmin ? `Mettre à l'honneur (${chosen.length}/3)` : `Envoyer la proposition (${chosen.length}/3)`)),
+    h("h3", null, "Sélections"),
+    shown.length === 0 ? h("p", { className: "muted" }, "Aucune sélection pour l'instant.") : h("div", { className: "rows" }, shown.filter((p) => !(auth.isAdmin && p.status === "pending")).map(row)));
+}
 // Onglet « Changements de nom » : un étudiant ne change de nom qu'avec l'accord d'un responsable
 function NameRequestsTab({ auth, list, members, departments, onChanged }) {
   const [error, setError] = useState("");
@@ -4581,6 +4692,7 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   const pending = (members || []).filter((m) => m.status === "pending");
   const tabs = [["inscriptions", `Inscriptions en attente${members ? ` (${pending.length})` : ""}`], ["membres", auth.isAdmin ? "Tous les comptes" : "Étudiants du département"], ["noms", `Demandes de modification${Array.isArray(nameReqs) && nameReqs.length ? ` (${nameReqs.length})` : ""}`],
     ["fin", `Fin d'année${closingTodo > 0 ? " (1)" : ""}`],
+    ["honneur", "À l'honneur"],
     (() => { const n = (Array.isArray(appeals) ? appeals.filter((a) => a.status === "open").length : 0) + (Array.isArray(workContests) ? workContests.length : 0); return ["contestations", `Contestations${n ? ` (${n})` : ""}`]; })(), ["oeuvres", "Œuvres"], ["signalements", `Signalements${reportCount ? ` (${reportCount})` : ""}`]];
   const memberRow = (m) => h("div", { key: m.id, className: "row" },
     h(Avatar, { p: m, size: 48 }),
@@ -4605,7 +4717,9 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
       m.role === "student" && suspending === m.id && h(SuspendChooser, { m, busy: busyId === m.id, onConfirm: suspend, onCancel: () => setSuspending(null) }),
       tab === "membres" && canDeleteAccount(m) && h("button", { className: "link-btn link-btn--danger", disabled: busyId === m.id, onClick: () => deleteAccount(m) }, "Supprimer le compte")));
   let body;
-  if (tab === "visiteurs") {
+  if (tab === "honneur") {
+    body = h(HonneurTab, { auth, members, departments });
+  } else if (tab === "visiteurs") {
     body = h(Notice, null, "Les demandes des visiteurs sont gérées par les galeristes de l'Académie, et les visiteurs sans compte ne commentent plus les œuvres.");
   } else if (tab === "fin" || tab === "rentree" || tab === "anciens") {
     body = h(YearEndTab, { auth, todo: closingTodo, members, closings, store, departments, onChanged: () => { load(); store.reload(); onMembersChanged && onMembersChanged(); } });
@@ -4900,7 +5014,7 @@ function useActuNew(news, auth, route) {
     memSet(key, v);
     setSeen(v);
   }, [live, key, news.items, route.page]);
-  if (seen === null) return 0;
+  if (seen === null || !auth.user) return 0;
   return news.items.filter((n) => n.created_at > seen && !(auth.user && n.user_id === auth.user.id)).length;
 }
 function useAuth() {
@@ -5084,7 +5198,9 @@ function App() {
   const [pendingCount, reloadPending] = usePendingCount(auth.isManager, auth.user && auth.user.id);
   const [reportCount, reloadReports] = useReportCount(auth.isManager);
   const departments = useDepartments();
-  const newCounts = useNewCounts(store, auth, route);
+  // Pastilles de nouveautés : seulement pour les comptes connectés
+  const newCounts0 = useNewCounts(store, auth, route);
+  const newCounts = auth.user ? newCounts0 : {};
   const news = useNews();
   const actuNew = useActuNew(news, auth, route);
   const resultsNew = useResultsNew(auth, route);
