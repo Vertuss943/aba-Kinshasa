@@ -618,7 +618,7 @@ const CHARTER = {
         "Chaque étudiant a une photo de profil : une photo récente sur un fond uni, où son visage est bien visible. Sans photo, on ne peut ni publier, ni commenter, ni participer à la discussion.",
         "Le nom donné à l'inscription signe les œuvres et les messages. L'étudiant ne peut changer lui-même ni son nom ni sa promotion : s'il pense qu'une information est fausse, il fait une demande de modification sur le site, et le changement n'a lieu qu'avec l'accord du chef de son département ou de l'administration générale. Sinon, elle reste la même toute l'année.",
         "Pour changer son mot de passe, il faut d'abord taper l'ancien. En cas d'oubli, le lien « Mot de passe oublié » envoie un e-mail pour en choisir un nouveau. Pour supprimer son compte, il faut aussi taper son mot de passe.",
-        "Un compte vaut pour une année académique. À l'inscription, l'étudiant indique sa promotion (L1 à L4, M1 ou M2) ; l'année académique est celle ouverte sur le site. À chaque rentrée, il s'inscrit à nouveau, et le chef de son département ou l'administration générale valide l'inscription. À la fin de la L4 ou du M2, il passe automatiquement en ancien étudiant ; celui qui continue en master se réinscrit en M1. Les sanctions des 12 derniers mois, et toute suspension pas encore finie, restent liées à son adresse e-mail : s'il se réinscrit avec la même adresse, elles sont reprises, et une suspension pas finie continue à la validation.",
+        "Un compte vaut pour une année académique. À l'inscription, l'étudiant indique sa promotion (L1 à L4, M1 ou M2) ; l'année académique est celle ouverte sur le site. À chaque rentrée, il s'inscrit à nouveau, et l'administration générale valide l'inscription. À la fin de la L4 ou du M2, il passe automatiquement en ancien étudiant ; celui qui continue en master se réinscrit en M1. Les sanctions des 12 derniers mois, et toute suspension pas encore finie, restent liées à son adresse e-mail : s'il se réinscrit avec la même adresse, elles sont reprises, et une suspension pas finie continue à la validation.",
         "Les résultats sont publiés sur le site par le Bureau du jury, sous forme de fichier, pour chaque promotion, dans « Mes résultats ». Seuls les étudiants de cette promotion pour l'année en cours et le Bureau du jury peuvent les ouvrir. Ni l'administration générale ni les chefs de département ne gèrent les résultats.",
         "L'horaire des cours est publié par le département pour chaque promotion, dans « Mes horaires » ; seuls les étudiants de cette promotion pour l'année en cours, le chef de leur département et l'administration générale peuvent l'ouvrir."
       ]
@@ -696,7 +696,9 @@ function reportLink(r) {
 }
 function depName(list, id) {
   const d = (list || []).find((x) => x.id === id);
-  return d ? d.name : "";
+  if (d) return d.name;
+  const f = id ? DISCIPLINES.find((x) => x.slug === id) : null; // liste pas encore chargée
+  return f ? f.name : (id || "");
 }
 // L'admin général gère tout ; un responsable gère les étudiants de son département
 function canModerate(auth, author) {
@@ -3395,6 +3397,7 @@ function PromotionChange({ auth, departments }) {
   return h("div", { className: "name-box", style: { marginTop: 16 } },
     h("p", { className: "name-box__label" }, "Promotion / département"),
     h("p", { className: "name-box__value" }, current || "Promotion non indiquée", " · ", currentDep ? depName(departments || [], currentDep) : "Département non indiqué"),
+    !currentDep && !pendingDep && h(Notice, { kind: "warn" }, "Votre compte n'a pas de département enregistré. Choisissez le bon avec le bouton ci-dessous : l'administration générale le validera."),
     (pending || pendingDep) && h(Notice, { kind: "warn" }, "Demande en attente : ",
       pending && h(React.Fragment, null, "promotion « ", h("strong", null, req.new_promotion), " »"),
       pending && pendingDep ? " et " : "",
@@ -3854,7 +3857,7 @@ function RoleEditor({ m, departments, onSave, busy }) {
       h("option", { value: "student" }, "Étudiant"),
       h("option", { value: "none" }, "Pas étudiant, sans rôle"),
       h("option", { value: "staff" }, "Responsable (chef ou secrétaire)")),
-    h("button", { className: "btn btn--ghost btn--sm", disabled: busy || !changed || (role === "staff" && !dep), onClick: () => onSave(m, role, dep || null) }, "Enregistrer"));
+    h("button", { className: "btn btn--ghost btn--sm", disabled: busy || !changed || ((role === "staff" || role === "student") && !dep), onClick: () => onSave(m, role, dep || null) }, "Enregistrer"));
 }
 // Bureau du jury (sql-ajout-jury.sql) : un seul pour l'Académie
 function juryLabel(p) {
@@ -4519,6 +4522,8 @@ function ReportsTab({ auth, store, departments, onChanged }) {
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(null);
   const [suspending, setSuspending] = useState(null);
+  const [afterDelete, setAfterDelete] = useState(null); // contenu supprimé : proposer de sanctionner l'auteur
+  const [okMsg, setOkMsg] = useState("");
   const load = useCallback(async () => {
     const { data, error: e } = await sb.rpc("list_reports", { p_open: view === "open" });
     if (e) {
@@ -4570,21 +4575,30 @@ function ReportsTab({ auth, store, departments, onChanged }) {
       err = (await sb.from(table).delete().eq("id", r.target_id)).error;
     }
     if (err) setError(frError(err));
-    else if (view === "open") await resolve(g, "deleted"); // au cas où la base ne l'a pas déjà fait
+    else {
+      if (view === "open") await resolve(g, "deleted"); // au cas où la base ne l'a pas déjà fait
+      setOkMsg("");
+      if (r.target_role === "student") setAfterDelete(r);
+    }
     setBusy(null);
     refresh();
   };
   const suspend = async (m, sc) => {
     if (!window.confirm(`${sc.summary} pour ${m.full_name} ?\n\nMotif montré à l'étudiant : ${sc.reasonText}`)) return;
     const g = groups.find((x) => x.key === suspending);
-    setBusy(suspending);
+    setBusy(suspending || "after");
     const { data, error: e } = await applySanction(m.id, sc);
     if (e) setError(frError(e));
-    else if (g && view === "open") await resolve(g, data === "warning" ? "warned" : "suspended");
+    else {
+      if (g && view === "open" && g.first.status !== "done") await resolve(g, data === "warning" ? "warned" : "suspended");
+      setOkMsg(`${data === "warning" ? "Avertissement donné" : "Sanction appliquée"} à ${m.full_name}.`);
+      setAfterDelete(null);
+    }
     setBusy(null);
     setSuspending(null);
     refresh();
   };
+  const sanctionDetail = (r) => `${({ work: "œuvre signalée", comment: "commentaire signalé", topic: "sujet signalé", post: "réponse signalée" })[r.target_type]}${r.snapshot ? ` « ${r.snapshot.length > 80 ? r.snapshot.slice(0, 80) + "…" : r.snapshot} »` : ""}`;
   const switcher = h("div", { className: "btn-row", style: { marginBottom: 14 } },
     h("button", { className: "btn btn--sm" + (view === "open" ? "" : " btn--ghost"), onClick: () => setView("open"), "aria-pressed": view === "open" }, "À traiter"),
     h("button", { className: "btn btn--sm" + (view === "done" ? "" : " btn--ghost"), onClick: () => setView("done"), "aria-pressed": view === "done" }, "Déjà traités"));
@@ -4618,13 +4632,18 @@ function ReportsTab({ auth, store, departments, onChanged }) {
           : h("div", { className: "btn-row" },
               r.item_exists && h("a", { href: reportLink(r), className: "btn btn--ghost btn--sm" }, "Voir"),
               r.item_exists && h("button", { className: "btn btn--danger btn--sm", disabled: isBusy, onClick: () => removeItem(g) }, "Supprimer le contenu"),
-              view === "open" && r.target_role === "student" && h("button", { className: "btn btn--danger btn--sm", disabled: isBusy, onClick: () => setSuspending(g.key) }, "Sanctionner l'auteur…"),
+              r.target_role === "student" && (view === "open" || !["warned", "suspended"].includes(r.action)) && h("button", { className: "btn btn--danger btn--sm", disabled: isBusy, onClick: () => { setAfterDelete(null); setSuspending(g.key); } }, "Sanctionner l'auteur…"),
               view === "open" && h("button", { className: "btn btn--ok btn--sm", disabled: isBusy, onClick: () => dismiss(g) }, "Classer sans suite"))));
   }));
   return h(React.Fragment, null,
     h("p", { className: "muted" }, "Jugez chaque signalement d'après la ", h("a", { href: "#/charte" }, "charte"),
       ". Une œuvre n'est jamais sanctionnée pour son sujet ou son style. La personne signalée ne voit pas ces signalements."),
-    switcher, error && h(Notice, { kind: "error" }, error), body);
+    switcher, error && h(Notice, { kind: "error" }, error), okMsg && h(Notice, { kind: "ok" }, okMsg),
+    afterDelete && h("div", { className: "panel", style: { marginBottom: 14 } },
+      h("p", { style: { marginTop: 0 } }, "Contenu supprimé. Voulez-vous aussi sanctionner ", h("strong", null, afterDelete.target_name || "l'auteur"), " ?"),
+      h(SuspendChooser, { m: { id: afterDelete.target_user, full_name: afterDelete.target_name }, busy: busy === "after", onConfirm: suspend, onCancel: () => setAfterDelete(null),
+        defaultReason: afterDelete.reason, defaultDetail: sanctionDetail(afterDelete) })),
+    body);
 }
 function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCount, onReportsChanged }) {
   const [members, setMembers] = useState(null);
@@ -4747,7 +4766,8 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
     h("div", { className: "row__main" },
       h("div", { className: "row__title" }, m.full_name, h(StatusBadge, { profile: m }), h(RoleBadges, { p: m }),
         m.has_photo_col && m.role === "student" && !m.avatar_url && h("span", { className: "badge badge--pending" }, "Sans photo"),
-        m.role === "none" && h("span", { className: "badge" }, "Pas étudiant")),
+        m.role === "none" && h("span", { className: "badge" }, "Pas étudiant"),
+        m.role === "student" && !m.department && h("span", { className: "badge badge--pending", title: "Choisissez son département dans Tous les comptes" }, "Sans département")),
       h("div", { className: "row__sub" },
         m.department ? depName(departments, m.department) : "Sans département",
         m.promotion ? ` · ${m.promotion}` : "", m.academic_year ? ` · année ${m.academic_year}` : "", " · ", m.email, ` · inscrit le ${formatDate(m.created_at)}`,
@@ -4759,8 +4779,9 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
       auth.isAdmin && tab === "membres" && m.role !== "admin" && (m.role !== "student" || effStatus(m) === "approved") && h(JuryEditor, { key: "j" + (m.jury_role || "") + (m.jury_promotion || ""), m, onDone: () => load() })),
     h("div", { className: "row__actions" },
       (m.role === "student" || m.role === "none") && suspending !== m.id && h("div", { className: "btn-row" },
-        effStatus(m) !== "approved" && h("button", { className: "btn btn--ok btn--sm", disabled: busyId === m.id, onClick: () => setStatus(m, "approved") }, m.status === "refused" ? "Réactiver" : "Valider"),
-        m.status === "pending" && h("button", { className: "btn btn--danger btn--sm", disabled: busyId === m.id, onClick: () => setStatus(m, "refused") }, "Refuser"),
+        !auth.isAdmin && m.status === "pending" && h("span", { className: "muted" }, "À valider par l'administration générale"),
+        auth.isAdmin && effStatus(m) !== "approved" && h("button", { className: "btn btn--ok btn--sm", disabled: busyId === m.id, onClick: () => setStatus(m, "approved") }, m.status === "refused" ? "Réactiver" : "Valider"),
+        auth.isAdmin && m.status === "pending" && h("button", { className: "btn btn--danger btn--sm", disabled: busyId === m.id, onClick: () => setStatus(m, "refused") }, "Refuser"),
         effStatus(m) === "approved" && m.role === "student" && h("button", { className: "btn btn--danger btn--sm", disabled: busyId === m.id, onClick: () => setSuspending(m.id) }, "Sanctionner…")),
       m.role === "student" && suspending === m.id && h(SuspendChooser, { m, busy: busyId === m.id, onConfirm: suspend, onCancel: () => setSuspending(null) }),
       tab === "membres" && canDeleteAccount(m) && h("button", { className: "link-btn link-btn--danger", disabled: busyId === m.id, onClick: () => deleteAccount(m) }, "Supprimer le compte")));
@@ -4796,7 +4817,7 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   }
   return h(Page, { title },
     auth.isStaff && h(Notice, null, "Département : ", h("strong", null, depName(departments, myDep) || "non défini"),
-      ". Vous validez les inscriptions, traitez les signalements et pouvez supprimer les œuvres et messages des étudiants de ce département seulement."),
+      ". Vous voyez les inscriptions (c’est l’administration générale qui les valide), traitez les signalements et pouvez supprimer les œuvres et messages des étudiants de ce département seulement."),
     h("div", { className: "tabs", role: "tablist" }, tabs.map(([k, label]) =>
       h("a", { key: k, href: `#/admin/${k}`, className: "tabs__btn" + (tab === k ? " active" : ""), role: "tab", "aria-selected": tab === k, style: { textDecoration: "none" } }, label))),
     error && h(Notice, { kind: "error" }, error),
@@ -5177,11 +5198,12 @@ function useDepartments() {
   }, []);
   return list;
 }
-function usePendingCount(isAdmin, uid) {
+function usePendingCount(isAdmin, uid, isGeneral) {
   const [n, setN] = useState(0);
   const load = useCallback(async () => {
     if (!isAdmin) { setN(0); return; }
-    const { count } = await sb.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending");
+    // Les inscriptions en attente : seulement pour l'administration générale (sql-ajout-inscriptions-admin.sql)
+    const { count } = isGeneral ? await sb.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending") : { count: 0 };
     // Demandes de changement de nom (sql-ajout-nom.sql)
     const names = await sb.from("name_requests").select("user_id");
     const apps = await sb.from("appeals").select("id, user_id").eq("status", "open");
@@ -5245,7 +5267,7 @@ function App() {
   const store = useWorks();
   const auth = useAuth();
   useEffect(() => { if (auth.resetLinkFailed) go("#/connexion"); }, [auth.resetLinkFailed]);
-  const [pendingCount, reloadPending] = usePendingCount(auth.isManager, auth.user && auth.user.id);
+  const [pendingCount, reloadPending] = usePendingCount(auth.isManager, auth.user && auth.user.id, auth.isAdmin);
   const [reportCount, reloadReports] = useReportCount(auth.isManager);
   const departments = useDepartments();
   // Pastilles de nouveautés : seulement pour les comptes connectés
