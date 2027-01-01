@@ -458,6 +458,9 @@ main{flex:1}
 .featured{margin:8px 0 24px;border:2px solid var(--gold);background:var(--gold-soft)}
 .featured__student{margin-top:14px}
 .featured__who{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-bottom:8px}
+.student-counter{margin:0 0 16px;padding:12px 16px}
+.student-counter__total{margin:0;font-size:1.05rem}
+.student-counter__total strong{font-size:1.6rem;color:var(--accent);margin-right:4px}
 </style>
 </head>
 <body>
@@ -1038,7 +1041,8 @@ function PendingNotice({ auth }) {
 // Si le navigateur ne sait pas faire, l'image part telle quelle.
 const MAX_INPUT = 25 * 1024 * 1024;   // photo choisie (avant réduction)
 const MAX_UPLOAD = 5 * 1024 * 1024;   // limite du stockage
-const SHRINK_WORK = { maxSide: 2000, target: 600 * 1024 };
+const WORKS_LIMIT = 15;               // œuvres par étudiant et par année (sql-ajout-limite-oeuvres.sql)
+const SHRINK_WORK = { maxSide: 1600, target: 400 * 1024 }; // photos des œuvres et des actualités
 const SHRINK_AVATAR = { maxSide: 600, target: 150 * 1024 };
 const canShrink = () => typeof window.createImageBitmap === "function";
 async function shrinkImage(file, opts) {
@@ -2177,6 +2181,13 @@ function WorkForm({ existing, store, auth, title }) {
   const [preview, setPreview] = useState(existing ? existing.image_url : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Décompte : 15 œuvres par étudiant et par année (sql-ajout-limite-oeuvres.sql)
+  const [left, setLeft] = useState(null);
+  const isStudent = !!(auth.profile && auth.profile.role === "student");
+  useEffect(() => {
+    if (existing || !isStudent || SB_STATUS !== "ready") return;
+    sb.rpc("my_works_left").then(({ data, error: e }) => setLeft(e || data === null || data === undefined ? null : Number(data)));
+  }, [existing, isStudent]);
   useEffect(() => () => { if (preview && preview.startsWith("blob:")) URL.revokeObjectURL(preview); }, [preview]);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const onFile = (e) => {
@@ -2254,7 +2265,10 @@ function WorkForm({ existing, store, auth, title }) {
     setBusy(false);
     go(routes.work(res.data.id));
   };
+  if (!existing && left === 0) return h(Page, { title, back: "#/", narrow: true },
+    h(Notice, { kind: "warn" }, `Vous avez déjà publié ${WORKS_LIMIT} œuvres cette année : c'est le maximum. Pour en publier une nouvelle, supprimez d'abord une de vos œuvres. Le compteur repart à ${WORKS_LIMIT} à la prochaine année académique.`));
   return h(Page, { title, back: existing ? routes.work(existing.id) : "#/", narrow: true },
+    !existing && left !== null && h(Notice, { kind: left <= 3 ? "warn" : "ok" }, left === 1 ? "Il vous reste 1 œuvre à publier cette année." : `Il vous reste ${left} œuvres à publier cette année (${WORKS_LIMIT} au plus).`),
     h("form", { className: "form", onSubmit: save },
       h(Field, { id: "w-title", label: "Titre de l'œuvre *", value: form.title, onChange: set("title"), maxLength: 120, required: true }),
       h("label", { htmlFor: "w-disc" }, "Département *"),
@@ -2933,6 +2947,27 @@ function VisitorsTab({ auth, onChanged }) {
 // ---------- Espace site : administrateur du site ----------
 // Nommer les administrateurs généraux (2 au plus), départements, journal.
 // Aucun accès aux données des étudiants.
+// Compteur d'étudiants inscrits (sql-ajout-compteur-etudiants.sql) : des nombres seulement.
+// dep : un département (chef) ; sans dep : toute l'Académie, avec le détail par département.
+function StudentCounter({ departments, dep }) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    if (SB_STATUS !== "ready") return;
+    sb.rpc("student_counts").then(({ data, error }) => setRows(error ? (isMissingFn(error) ? "missing" : []) : (data || [])));
+  }, []);
+  if (rows === null) return null;
+  if (rows === "missing") return h(Notice, { kind: "warn" }, "Compteur d'étudiants : lancez le script sql-ajout-compteur-etudiants.sql dans Supabase (voir le guide).");
+  const list = dep ? rows.filter((r) => r.department === dep) : rows;
+  const total = list.reduce((t, r) => t + Number(r.inscrits || 0), 0);
+  const waiting = list.reduce((t, r) => t + Number(r.en_attente || 0), 0);
+  const byDep = dep ? [] : list.filter((r) => Number(r.inscrits) > 0).sort((a, b) => Number(b.inscrits) - Number(a.inscrits));
+  return h("div", { className: "panel student-counter" },
+    h("p", { className: "student-counter__total" }, h("strong", null, String(total)), " ",
+      total === 1 ? "étudiant inscrit" : "étudiants inscrits", dep ? ` dans le département ${depName(departments, dep)}` : " sur la plateforme"),
+    waiting > 0 && h("p", { className: "muted", style: { margin: "4px 0 0" } }, waiting === 1 ? "1 inscription en attente de validation." : `${waiting} inscriptions en attente de validation.`),
+    byDep.length > 0 && h("p", { className: "muted", style: { margin: "6px 0 0" } },
+      byDep.map((r) => `${r.department ? depName(departments, r.department) : "Sans département"} : ${r.inscrits}`).join(" · ")));
+}
 function SitePage({ auth, tab, departments }) {
   const [accounts, setAccounts] = useState(null);
   const [log, setLog] = useState(null);
@@ -3034,6 +3069,7 @@ function SitePage({ auth, tab, departments }) {
   }
   return h(Page, { title: "Espace site" },
     h(Notice, null, "Compte administrateur du site : vous gérez le site lui-même. Les étudiants, les résultats et les sanctions sont gérés par l'université."),
+    h(StudentCounter, { departments }),
     h("div", { className: "tabs", role: "tablist" }, [["admins", "Administrateurs"], ["departements", "Départements"], ["journal", "Journal des nominations"]].map(([k, label]) =>
       h("a", { key: k, href: `#/site/${k}`, className: "tabs__btn" + (t === k ? " active" : ""), role: "tab", "aria-selected": t === k, style: { textDecoration: "none" } }, label))),
     error && h(Notice, { kind: "error" }, error),
@@ -3988,7 +4024,7 @@ function GalleryPage({ auth }) {
         done.length > 0 && h("h2", { className: "section-title", style: { fontSize: 20, marginTop: 24 } }, "Demandes traitées (30 derniers jours)"),
         done.length > 0 && h("div", { className: "rows" }, done.map(row))));
 }
-function JuryPage({ auth }) {
+function JuryPage({ auth, departments }) {
   const [appeals, setAppeals] = useState(null);
   const [students, setStudents] = useState(null);
   const [files, setFiles] = useState(null);
@@ -4054,6 +4090,7 @@ function JuryPage({ auth }) {
   };
   return h(Page, { title: "Bureau du jury" },
     h("p", { className: "muted", style: { marginTop: -8 } }, h(RoleBadges, { p }), " ", juryLabel(p), ". ", scope),
+    h(StudentCounter, { departments }),
     error && h(Notice, { kind: "error" }, error),
     msg && h(Notice, { kind: "ok" }, msg),
     h("h2", { className: "section-title", style: { fontSize: 20 } }, "Recours des étudiants"),
@@ -4803,9 +4840,10 @@ function AdminPage({ tab, auth, store, departments, onMembersChanged, reportCoun
   } else if (members === null) {
     body = h("p", { className: "muted" }, "Chargement…");
   } else if (tab === "membres") {
+    const counter = h(StudentCounter, { departments, dep: auth.isAdmin ? null : myDep });
     body = members.length === 0
-      ? h("p", { className: "muted" }, "Aucun compte pour l'instant.")
-      : h(React.Fragment, null,
+      ? h(React.Fragment, null, counter, h("p", { className: "muted" }, "Aucun compte pour l'instant."))
+      : h(React.Fragment, null, counter,
           auth.isAdmin && h("p", { className: "muted" }, "Pour nommer un chef de département ou un secrétaire : la personne crée d'abord son compte, puis choisissez son département et « Responsable » à côté de son nom. Chaque département peut avoir plusieurs responsables."),
           h("div", { className: "rows" }, members.map(memberRow)));
   } else {
@@ -5304,7 +5342,7 @@ function App() {
     case "topic": page = h(TopicPage, { key: route.topicId, topicId: route.topicId, auth }); break;
     case "login": page = h(LoginPage, { auth, departments }); break;
     case "site": page = h(SitePage, { auth, tab: route.tab, departments }); break;
-    case "jury": page = h(JuryPage, { auth }); break;
+    case "jury": page = h(JuryPage, { auth, departments }); break;
     case "gallery": page = h(GalleryPage, { auth }); break;
     case "notifications": page = h(NotificationsPage, { auth, list: notifs, reload: reloadNotifs }); break;
     case "account": page = h(AccountPage, { auth, store, departments, notices, reloadNotices }); break;
